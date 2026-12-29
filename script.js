@@ -35,6 +35,50 @@ const bounds = {
     height: canvas.height
 };
 
+const STORAGE_KEY = 'boat_sprint_save_v1';
+
+function saveProgress() {
+    try {
+        const payload = {
+            settings: gameState.settings,
+            levelStats: gameState.levelStats
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+        // Ignore storage quota or private-mode errors
+    }
+}
+
+function loadProgress() {
+    try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+
+        if (data.settings) {
+            Object.assign(gameState.settings, data.settings);
+            document.getElementById('setting-difficulty').value = gameState.settings.difficulty;
+            document.getElementById('setting-boat-color').value = gameState.settings.boatColor;
+            document.getElementById('setting-sound').checked = gameState.settings.sound;
+            document.getElementById('setting-music').checked = gameState.settings.music;
+            audio.setSoundEnabled(gameState.settings.sound);
+            audio.setMusicEnabled(gameState.settings.music);
+        }
+
+        if (Array.isArray(data.levelStats)) {
+            data.levelStats.forEach((saved, idx) => {
+                if (gameState.levelStats[idx] && saved) {
+                    gameState.levelStats[idx].progress = Number(saved.progress) || 0;
+                    gameState.levelStats[idx].bestScore = Number(saved.bestScore) || 0;
+                    gameState.levelStats[idx].completed = Boolean(saved.completed);
+                }
+            });
+        }
+    } catch {
+        // Ignore malformed saved data
+    }
+}
+
 const gameState = {
     screen: 'title', // 'title' | 'instructions' | 'settings' | 'playing'
     lastTime: 0,
@@ -192,20 +236,24 @@ document.getElementById('btn-settings-back').addEventListener('click', () => {
 // Settings Listeners
 document.getElementById('setting-difficulty').addEventListener('change', (e) => {
     gameState.settings.difficulty = e.target.value;
+    saveProgress();
 });
 
 document.getElementById('setting-boat-color').addEventListener('change', (e) => {
     gameState.settings.boatColor = e.target.value;
+    saveProgress();
 });
 
 document.getElementById('setting-sound').addEventListener('change', (e) => {
     gameState.settings.sound = e.target.checked;
     audio.setSoundEnabled(e.target.checked);
+    saveProgress();
 });
 
 document.getElementById('setting-music').addEventListener('change', (e) => {
     gameState.settings.music = e.target.checked;
     audio.setMusicEnabled(e.target.checked);
+    saveProgress();
 });
 
 // Escape / P key to pause or return; 1-3 to switch levels
@@ -292,6 +340,7 @@ function update(dt, timeSec) {
             stats.progress = 100;
             stats.completed = true;
             stats.bestScore = Math.max(stats.bestScore, Math.floor(gameState.score));
+            saveProgress();
 
             document.getElementById('completed-summary').textContent = `Score: ${Math.floor(gameState.score)} | Clean Bonus: +${cleanBonus}`;
             showScreen('level_completed');
@@ -341,6 +390,8 @@ function gameLoop(timestamp) {
 
     requestAnimationFrame(gameLoop);
 }
+
+loadProgress();
 
 requestAnimationFrame((timestamp) => {
     gameState.lastTime = timestamp;
