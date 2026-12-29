@@ -91,9 +91,15 @@ export const LEVELS = [
             { type: 'rotating', cx: 650, cy: 300, length: 115, thickness: 16, angularSpeed: -1.8, angle: 0 }
         ],
         checkpoints: [
-            { x: 260, y: 160, radius: 24, label: 'CP 1' },
-            { x: 510, y: 360, radius: 24, label: 'CP 2' }
+            { x: 190, y: 145, radius: 22, label: 'CP 1' },
+            { x: 380, y: 310, radius: 22, label: 'CP 2' },
+            { x: 560, y: 465, radius: 22, label: 'CP 3' }
         ],
-        finish: { x: 740, y: 300, radius: 30 }
+        targets: [
+            { x: 320, y: 120, radius: 22, label: 'TARGET A' },
+            { x: 515, y: 295, radius: 22, label: 'TARGET B' },
+            { x: 655, y: 165, radius: 22, label: 'TARGET C' }
+        ],
+        finish: { x: 745, y: 300, radius: 28 }
     }
 ];
