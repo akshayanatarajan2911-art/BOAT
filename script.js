@@ -1,45 +1,48 @@
+import { createControls } from './modules/controls.js';
+import { updatePhysics } from './modules/physics.js';
+import { resolveBoundaryCollisions, checkCircleCollisions } from './modules/collisions.js';
+import { createRenderer } from './modules/renderer.js';
+
 const canvas = document.getElementById('gameCanvas');
-const ctx = canvas.getContext('2d');
+const controls = createControls();
+const renderer = createRenderer(canvas);
+
+const bounds = {
+    width: canvas.width,
+    height: canvas.height
+};
 
 const gameState = {
     isRunning: true,
     lastTime: 0,
-    keys: {}
+    player: {
+        x: canvas.width / 2,
+        y: canvas.height / 2,
+        vx: 0,
+        vy: 0,
+        angle: -Math.PI / 2,
+        radius: 18
+    },
+    obstacles: [
+        { x: 200, y: 180, radius: 24 },
+        { x: 600, y: 420, radius: 30 }
+    ]
 };
 
-window.addEventListener('keydown', (e) => {
-    gameState.keys[e.code] = true;
-});
-
-window.addEventListener('keyup', (e) => {
-    gameState.keys[e.code] = false;
-});
-
 function update(dt) {
-    // Game logic updates go here
-}
-
-function render() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    // Draw water background
-    ctx.fillStyle = '#1e3e62';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    // Placeholder text
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '20px system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('Boat Game - Canvas Ready', canvas.width / 2, canvas.height / 2);
+    const input = controls.getInputState();
+    updatePhysics(gameState.player, input, dt);
+    resolveBoundaryCollisions(gameState.player, bounds);
+    checkCircleCollisions(gameState.player, gameState.obstacles);
 }
 
 function gameLoop(timestamp) {
-    const dt = (timestamp - gameState.lastTime) / 1000;
+    const dt = Math.min((timestamp - gameState.lastTime) / 1000, 0.1);
     gameState.lastTime = timestamp;
 
     if (gameState.isRunning) {
         update(dt);
-        render();
+        renderer.render(gameState);
     }
 
     requestAnimationFrame(gameLoop);
