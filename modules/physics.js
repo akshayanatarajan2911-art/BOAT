@@ -1,4 +1,20 @@
-export function updatePhysics(player, input, dt, waterCurrent = { x: 24, y: 6 }) {
+export function getWaterCurrentAt(x, y, level) {
+    let totalVx = level?.ambientCurrent?.vx ?? 0;
+    let totalVy = level?.ambientCurrent?.vy ?? 0;
+
+    if (level?.currents) {
+        for (const c of level.currents) {
+            if (x >= c.x && x <= c.x + c.width && y >= c.y && y <= c.y + c.height) {
+                totalVx += c.vx;
+                totalVy += c.vy;
+            }
+        }
+    }
+
+    return { vx: totalVx, vy: totalVy };
+}
+
+export function updatePhysics(player, input, dt, level) {
     const baseAccel = 360;
     const sprintMultiplier = 1.65;
     const reverseAccel = 200;
@@ -30,17 +46,17 @@ export function updatePhysics(player, input, dt, waterCurrent = { x: 24, y: 6 })
         player.vx += forwardX * accel * dt;
         player.vy += forwardY * accel * dt;
     } else if (input.backward) {
-        // Active deceleration if moving forward, otherwise reverse acceleration
         const forwardVel = player.vx * forwardX + player.vy * forwardY;
         const decel = forwardVel > 10 ? brakeDecel : reverseAccel;
         player.vx -= forwardX * decel * dt;
         player.vy -= forwardY * decel * dt;
     }
 
-    // Water current influence (blends boat momentum toward current)
-    const currentBlend = 1.2 * dt;
-    player.vx += (waterCurrent.x - player.vx * 0.05) * currentBlend;
-    player.vy += (waterCurrent.y - player.vy * 0.05) * currentBlend;
+    // Water current influence at the boat's current position
+    const current = getWaterCurrentAt(player.x, player.y, level);
+    const currentBlend = 1.6 * dt;
+    player.vx += (current.vx - player.vx * 0.05) * currentBlend;
+    player.vy += (current.vy - player.vy * 0.05) * currentBlend;
 
     // Lateral grip: reduce sideways drift while preserving forward momentum
     const forwardSpeed = player.vx * forwardX + player.vy * forwardY;

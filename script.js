@@ -2,6 +2,7 @@ import { createControls } from './modules/controls.js';
 import { updatePhysics } from './modules/physics.js';
 import { resolveBoundaryCollisions, checkCircleCollisions } from './modules/collisions.js';
 import { createRenderer } from './modules/renderer.js';
+import { LEVELS } from './modules/levels.js';
 
 const canvas = document.getElementById('gameCanvas');
 const controls = createControls();
@@ -21,7 +22,8 @@ const bounds = {
 const gameState = {
     screen: 'title', // 'title' | 'instructions' | 'settings' | 'playing'
     lastTime: 0,
-    waterCurrent: { x: 24, y: 6 },
+    levelIndex: 0,
+    level: LEVELS[0],
     settings: {
         difficulty: 'normal',
         boatColor: '#ff6500',
@@ -36,11 +38,16 @@ const gameState = {
         radius: 18,
         isSprinting: false
     },
-    obstacles: [
-        { x: 200, y: 180, radius: 24 },
-        { x: 600, y: 420, radius: 30 }
-    ]
+    obstacles: LEVELS[0].obstacles
 };
+
+function loadLevel(index) {
+    const clamped = Math.max(0, Math.min(index, LEVELS.length - 1));
+    gameState.levelIndex = clamped;
+    gameState.level = LEVELS[clamped];
+    gameState.obstacles = gameState.level.obstacles;
+    resetPlayer();
+}
 
 function showScreen(name) {
     gameState.screen = name;
@@ -92,16 +99,21 @@ document.getElementById('setting-sound').addEventListener('change', (e) => {
     gameState.settings.sound = e.target.checked;
 });
 
-// Escape key to return to title screen
+// Escape key to return to title screen; 1-3 to switch levels
 window.addEventListener('keydown', (e) => {
     if (e.code === 'Escape' && gameState.screen !== 'title') {
         showScreen('title');
+    }
+    if (gameState.screen === 'playing') {
+        if (e.code === 'Digit1') loadLevel(0);
+        if (e.code === 'Digit2') loadLevel(1);
+        if (e.code === 'Digit3') loadLevel(2);
     }
 });
 
 function update(dt) {
     const input = controls.getInputState();
-    updatePhysics(gameState.player, input, dt, gameState.waterCurrent);
+    updatePhysics(gameState.player, input, dt, gameState.level);
     resolveBoundaryCollisions(gameState.player, bounds);
     checkCircleCollisions(gameState.player, gameState.obstacles);
 }

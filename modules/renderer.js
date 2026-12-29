@@ -39,6 +39,71 @@ export function createRenderer(canvas) {
         }
     }
 
+    function drawWaterCurrents(currents, timeSec) {
+        if (!currents) return;
+
+        for (const c of currents) {
+            const angle = Math.atan2(c.vy, c.vx);
+            const speed = Math.hypot(c.vx, c.vy);
+            const alpha = Math.min(0.28, 0.1 + c.strength * 0.07);
+
+            // Tinted current zone
+            ctx.fillStyle = `rgba(0, 210, 255, ${alpha})`;
+            ctx.fillRect(c.x, c.y, c.width, c.height);
+
+            ctx.strokeStyle = 'rgba(0, 210, 255, 0.35)';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(c.x, c.y, c.width, c.height);
+
+            // Animated directional flow chevrons
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(c.x, c.y, c.width, c.height);
+            ctx.clip();
+
+            const spacing = 48;
+            const travel = (timeSec * speed * 0.65) % spacing;
+            const dirX = Math.cos(angle);
+            const dirY = Math.sin(angle);
+
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+            ctx.lineWidth = 2;
+
+            for (let gx = c.x - spacing; gx < c.x + c.width + spacing; gx += spacing) {
+                for (let gy = c.y - spacing; gy < c.y + c.height + spacing; gy += spacing) {
+                    const ax = gx + dirX * travel;
+                    const ay = gy + dirY * travel;
+
+                    ctx.save();
+                    ctx.translate(ax, ay);
+                    ctx.rotate(angle);
+                    ctx.beginPath();
+                    ctx.moveTo(-6, -5);
+                    ctx.lineTo(4, 0);
+                    ctx.lineTo(-6, 5);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+            }
+
+            ctx.restore();
+        }
+    }
+
+    function drawHUD(state) {
+        if (!state.level) return;
+        ctx.fillStyle = 'rgba(11, 25, 44, 0.72)';
+        ctx.fillRect(14, 30, 250, 32);
+        ctx.strokeStyle = '#00d2ff';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(14, 30, 250, 32);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 13px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`${state.level.name}  [1-3]`, 24, 50);
+    }
+
     function drawEnvironment(timeSec) {
         // Top & bottom sandy shorelines
         ctx.fillStyle = '#d4a373';
@@ -167,9 +232,11 @@ export function createRenderer(canvas) {
         render(state, timeSec = 0) {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             drawAnimatedWater(timeSec);
+            drawWaterCurrents(state.level?.currents, timeSec);
             drawEnvironment(timeSec);
             drawObstacles(state.obstacles, timeSec);
             drawBoat(state.player, state.settings.boatColor);
+            drawHUD(state);
         }
     };
 }
