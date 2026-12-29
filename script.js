@@ -35,7 +35,9 @@ const gameState = {
     timeRemaining: LEVELS[0].timeLimit ?? null,
     score: 0,
     progress: 0,
+    collisionCount: 0,
     levelIndex: 0,
+    levelStats: LEVELS.map(() => ({ progress: 0, bestScore: 0, completed: false })),
     level: LEVELS[0],
     settings: {
         difficulty: 'normal',
@@ -68,7 +70,9 @@ function loadLevel(index) {
     gameState.targets = (gameState.level.targets || []).map((t) => ({ ...t, reached: false }));
     gameState.finish = gameState.level.finish;
     gameState.timeRemaining = gameState.level.timeLimit ?? null;
+    gameState.collisionCount = 0;
     resetPlayer();
+    gameState.progress = gameState.levelStats[clamped].progress;
 }
 
 function showScreen(name) {
@@ -155,13 +159,27 @@ function updateDashboard() {
 }
 
 function update(dt, timeSec) {
+    const prevX = gameState.player.x;
+    const prevY = gameState.player.y;
+
     const input = controls.getInputState();
     updatePhysics(gameState.player, input, dt, gameState.level, timeSec);
     updateFloatingLogs(gameState.obstacles, dt, bounds, timeSec);
     updateGates(gameState.gates, timeSec);
+
+    const onHit = () => {
+        gameState.collisionCount += 1;
+    };
+
     resolveBoundaryCollisions(gameState.player, bounds);
-    checkObstacleCollisions(gameState.player, gameState.obstacles);
-    checkGateCollisions(gameState.player, gameState.gates);
+    checkObstacleCollisions(gameState.player, gameState.obstacles, onHit);
+    checkGateCollisions(gameState.player, gameState.gates, onHit);
+
+    // Distance-based score (with clean-navigation bonus)
+    const distMoved = Math.hypot(gameState.player.x - prevX, gameState.player.y - prevY);
+    const cleanMultiplier = gameState.collisionCount === 0 ? 1.25 : 1.0;
+    gameState.score += distMoved * 0.15 * cleanMultiplier;
+
     checkCheckpointsAndFinish(
         gameState.player,
         gameState.checkpoints,
@@ -175,13 +193,20 @@ function update(dt, timeSec) {
         },
         () => {
             const timeBonus = gameState.timeRemaining !== null ? Math.round(gameState.timeRemaining * 10) : 0;
-            gameState.score += 250 + timeBonus;
+            const cleanBonus = gameState.collisionCount === 0 ? 200 : 0;
+            gameState.score += 250 + timeBonus + cleanBonus;
+
+            const stats = gameState.levelStats[gameState.levelIndex];
+            stats.progress = 100;
+            stats.completed = true;
+            stats.bestScore = Math.max(stats.bestScore, Math.floor(gameState.score));
+
             const nextLevel = (gameState.levelIndex + 1) % LEVELS.length;
             loadLevel(nextLevel);
         }
     );
 
-    // Update timer, score, and course progress
+    // Update timer and per-level progress
     gameState.elapsedTime += dt;
     if (gameState.timeRemaining !== null) {
         gameState.timeRemaining -= dt;
@@ -193,7 +218,10 @@ function update(dt, timeSec) {
     const startX = 60;
     const finishX = gameState.finish.x;
     const rawProgress = ((gameState.player.x - startX) / (finishX - startX)) * 100;
-    gameState.progress = Math.max(0, Math.min(100, rawProgress));
+    const clampedProgress = Math.max(0, Math.min(100, rawProgress));
+    const currentStats = gameState.levelStats[gameState.levelIndex];
+    currentStats.progress = Math.max(currentStats.progress, clampedProgress);
+    gameState.progress = currentStats.progress;
 
     updateDashboard();
 }
