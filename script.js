@@ -1,6 +1,6 @@
 import { createControls } from './modules/controls.js';
 import { updatePhysics } from './modules/physics.js';
-import { resolveBoundaryCollisions, checkObstacleCollisions, updateFloatingLogs, updateGates, checkGateCollisions } from './modules/collisions.js';
+import { resolveBoundaryCollisions, checkObstacleCollisions, updateFloatingLogs, updateGates, checkGateCollisions, checkCheckpointsAndFinish } from './modules/collisions.js';
 import { createRenderer } from './modules/renderer.js';
 import { LEVELS } from './modules/levels.js';
 
@@ -51,7 +51,9 @@ const gameState = {
         isSprinting: false
     },
     obstacles: LEVELS[0].obstacles,
-    gates: LEVELS[0].gates
+    gates: LEVELS[0].gates,
+    checkpoints: LEVELS[0].checkpoints.map((cp) => ({ ...cp, reached: false })),
+    finish: LEVELS[0].finish
 };
 
 function loadLevel(index) {
@@ -60,6 +62,8 @@ function loadLevel(index) {
     gameState.level = LEVELS[clamped];
     gameState.obstacles = gameState.level.obstacles;
     gameState.gates = gameState.level.gates;
+    gameState.checkpoints = gameState.level.checkpoints.map((cp) => ({ ...cp, reached: false }));
+    gameState.finish = gameState.level.finish;
     resetPlayer();
 }
 
@@ -153,23 +157,26 @@ function update(dt, timeSec) {
     resolveBoundaryCollisions(gameState.player, bounds);
     checkObstacleCollisions(gameState.player, gameState.obstacles);
     checkGateCollisions(gameState.player, gameState.gates);
+    checkCheckpointsAndFinish(
+        gameState.player,
+        gameState.checkpoints,
+        gameState.finish,
+        () => {
+            gameState.score += 100;
+        },
+        () => {
+            gameState.score += 250;
+            const nextLevel = (gameState.levelIndex + 1) % LEVELS.length;
+            loadLevel(nextLevel);
+        }
+    );
 
     // Update timer, score, and course progress
     gameState.elapsedTime += dt;
-    const startX = 90;
-    const finishX = bounds.width - 40;
+    const startX = 60;
+    const finishX = gameState.finish.x;
     const rawProgress = ((gameState.player.x - startX) / (finishX - startX)) * 100;
-    const clampedProgress = Math.max(0, Math.min(100, rawProgress));
-    if (clampedProgress > gameState.progress) {
-        gameState.score += (clampedProgress - gameState.progress) * 10;
-        gameState.progress = clampedProgress;
-    }
-
-    if (gameState.progress >= 100) {
-        gameState.score += 500;
-        const nextLevel = (gameState.levelIndex + 1) % LEVELS.length;
-        loadLevel(nextLevel);
-    }
+    gameState.progress = Math.max(0, Math.min(100, rawProgress));
 
     updateDashboard();
 }

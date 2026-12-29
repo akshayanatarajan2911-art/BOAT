@@ -17,7 +17,12 @@ export const LEVELS = [
         gates: [
             { type: 'horizontal', x: 320, y: 230, width: 150, height: 18, baseX: 320, range: 95, speed: 0.75 },
             { type: 'vertical', x: 645, y: 220, width: 18, height: 130, baseY: 220, range: 75, speed: 0.85 }
-        ]
+        ],
+        checkpoints: [
+            { x: 280, y: 170, radius: 26, label: 'CP 1' },
+            { x: 520, y: 410, radius: 26, label: 'CP 2' }
+        ],
+        finish: { x: 740, y: 300, radius: 30 }
     },
     {
         id: 2,
@@ -39,7 +44,12 @@ export const LEVELS = [
         gates: [
             { type: 'rotating', cx: 480, cy: 300, length: 130, thickness: 16, angularSpeed: 1.2, angle: 0 },
             { type: 'swinging', pivotX: 250, pivotY: 110, length: 110, thickness: 16, baseAngle: Math.PI / 2, swingArc: 0.9, speed: 1.8 }
-        ]
+        ],
+        checkpoints: [
+            { x: 240, y: 420, radius: 26, label: 'CP 1' },
+            { x: 520, y: 190, radius: 26, label: 'CP 2' }
+        ],
+        finish: { x: 740, y: 300, radius: 30 }
     },
     {
         id: 3,
@@ -65,6 +75,11 @@ export const LEVELS = [
             { type: 'vertical', x: 680, y: 170, width: 18, height: 120, baseY: 170, range: 100, speed: 2.2 },
             { type: 'rotating', cx: 360, cy: 380, length: 120, thickness: 16, angularSpeed: -1.6, angle: 0 },
             { type: 'swinging', pivotX: 540, pivotY: 500, length: 115, thickness: 16, baseAngle: -Math.PI / 2, swingArc: 1.0, speed: 2.1 }
-        ]
+        ],
+        checkpoints: [
+            { x: 260, y: 160, radius: 26, label: 'CP 1' },
+            { x: 510, y: 360, radius: 26, label: 'CP 2' }
+        ],
+        finish: { x: 740, y: 300, radius: 30 }
     }
 ];

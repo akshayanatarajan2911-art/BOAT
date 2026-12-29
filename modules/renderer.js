@@ -176,6 +176,50 @@ export function createRenderer(canvas) {
         }
     }
 
+    function drawCheckpointsAndFinish(checkpoints, finish, timeSec) {
+        if (checkpoints) {
+            for (const cp of checkpoints) {
+                const pulse = Math.sin(timeSec * 3.5) * 3;
+                ctx.save();
+                ctx.strokeStyle = cp.reached ? '#2ec4b6' : '#ffd500';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(cp.x, cp.y, cp.radius + (cp.reached ? 0 : pulse), 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.fillStyle = cp.reached ? 'rgba(46, 196, 182, 0.25)' : 'rgba(255, 213, 0, 0.18)';
+                ctx.fill();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 11px system-ui, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(cp.reached ? 'OK' : cp.label, cp.x, cp.y);
+                ctx.restore();
+            }
+        }
+
+        if (finish) {
+            const pulse = Math.sin(timeSec * 4) * 3;
+            ctx.save();
+            ctx.strokeStyle = '#ff6500';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.arc(finish.x, finish.y, finish.radius + pulse, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.fillStyle = 'rgba(255, 101, 0, 0.25)';
+            ctx.fill();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 11px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('FINISH', finish.x, finish.y);
+            ctx.restore();
+        }
+    }
+
     function drawObstacles(obstacles, timeSec) {
         for (const obs of obstacles) {
             if (obs.type === 'barrier') {
@@ -292,6 +336,7 @@ export function createRenderer(canvas) {
             drawAnimatedWater(timeSec);
             drawWaterCurrents(state.level?.currents, timeSec);
             drawEnvironment(timeSec);
+            drawCheckpointsAndFinish(state.checkpoints, state.finish, timeSec);
             drawObstacles(state.obstacles, timeSec);
             drawGates(state.gates);
             drawBoat(state.player, state.settings.boatColor);

@@ -149,6 +149,26 @@ export function checkGateCollisions(player, gates, onCollision) {
     }
 }
 
+export function checkCheckpointsAndFinish(player, checkpoints, finish, onCheckpoint, onFinish) {
+    if (checkpoints) {
+        for (const cp of checkpoints) {
+            if (cp.reached) continue;
+            const dist = Math.hypot(player.x - cp.x, player.y - cp.y);
+            if (dist < player.radius + cp.radius) {
+                cp.reached = true;
+                if (onCheckpoint) onCheckpoint(cp);
+            }
+        }
+    }
+
+    if (finish) {
+        const dist = Math.hypot(player.x - finish.x, player.y - finish.y);
+        if (dist < player.radius + finish.radius) {
+            if (onFinish) onFinish(finish);
+        }
+    }
+}
+
 export function checkObstacleCollisions(player, obstacles, onCollision) {
     for (const obs of obstacles) {
         if (obs.type === 'rock' || obs.radius !== undefined) {
