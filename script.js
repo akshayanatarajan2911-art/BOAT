@@ -11,7 +11,11 @@ const renderer = createRenderer(canvas);
 const screens = {
     title: document.getElementById('title-screen'),
     instructions: document.getElementById('instructions-screen'),
-    settings: document.getElementById('settings-screen')
+    settings: document.getElementById('settings-screen'),
+    ready: document.getElementById('ready-screen'),
+    paused: document.getElementById('paused-screen'),
+    level_completed: document.getElementById('level-completed-screen'),
+    game_over: document.getElementById('game-over-screen')
 };
 
 const dashboard = {
@@ -80,7 +84,8 @@ function showScreen(name) {
     Object.entries(screens).forEach(([key, el]) => {
         el.classList.toggle('active', key === name);
     });
-    dashboard.el.classList.toggle('active', name === 'playing');
+    const showDash = ['ready', 'playing', 'paused', 'level_completed', 'game_over'].includes(name);
+    dashboard.el.classList.toggle('active', showDash);
 }
 
 function resetPlayer() {
@@ -97,7 +102,49 @@ document.getElementById('btn-play').addEventListener('click', () => {
     gameState.score = 0;
     gameState.elapsedTime = 0;
     loadLevel(0);
+    document.getElementById('ready-level-name').textContent = gameState.level.name;
+    updateDashboard();
+    showScreen('ready');
+});
+
+document.getElementById('btn-start-race').addEventListener('click', () => {
     showScreen('playing');
+});
+
+document.getElementById('btn-resume').addEventListener('click', () => {
+    showScreen('playing');
+});
+
+document.getElementById('btn-restart-level').addEventListener('click', () => {
+    loadLevel(gameState.levelIndex);
+    updateDashboard();
+    showScreen('playing');
+});
+
+document.getElementById('btn-pause-title').addEventListener('click', () => {
+    showScreen('title');
+});
+
+document.getElementById('btn-next-level').addEventListener('click', () => {
+    const nextLevel = (gameState.levelIndex + 1) % LEVELS.length;
+    loadLevel(nextLevel);
+    document.getElementById('ready-level-name').textContent = gameState.level.name;
+    updateDashboard();
+    showScreen('ready');
+});
+
+document.getElementById('btn-completed-title').addEventListener('click', () => {
+    showScreen('title');
+});
+
+document.getElementById('btn-retry-level').addEventListener('click', () => {
+    loadLevel(gameState.levelIndex);
+    updateDashboard();
+    showScreen('playing');
+});
+
+document.getElementById('btn-gameover-title').addEventListener('click', () => {
+    showScreen('title');
 });
 
 document.getElementById('btn-instructions').addEventListener('click', () => {
@@ -129,10 +176,19 @@ document.getElementById('setting-sound').addEventListener('change', (e) => {
     gameState.settings.sound = e.target.checked;
 });
 
-// Escape key to return to title screen; 1-3 to switch levels
+// Escape / P key to pause or return; 1-3 to switch levels
 window.addEventListener('keydown', (e) => {
-    if (e.code === 'Escape' && gameState.screen !== 'title') {
-        showScreen('title');
+    if (e.code === 'Escape' || e.code === 'KeyP') {
+        if (gameState.screen === 'playing') {
+            showScreen('paused');
+        } else if (gameState.screen === 'paused') {
+            showScreen('playing');
+        } else if (e.code === 'Escape' && gameState.screen !== 'title') {
+            showScreen('title');
+        }
+    }
+    if (gameState.screen === 'ready' && (e.code === 'Space' || e.code === 'Enter')) {
+        showScreen('playing');
     }
     if (gameState.screen === 'playing') {
         if (e.code === 'Digit1') loadLevel(0);
@@ -201,8 +257,8 @@ function update(dt, timeSec) {
             stats.completed = true;
             stats.bestScore = Math.max(stats.bestScore, Math.floor(gameState.score));
 
-            const nextLevel = (gameState.levelIndex + 1) % LEVELS.length;
-            loadLevel(nextLevel);
+            document.getElementById('completed-summary').textContent = `Score: ${Math.floor(gameState.score)} | Clean Bonus: +${cleanBonus}`;
+            showScreen('level_completed');
         }
     );
 
@@ -211,7 +267,10 @@ function update(dt, timeSec) {
     if (gameState.timeRemaining !== null) {
         gameState.timeRemaining -= dt;
         if (gameState.timeRemaining <= 0) {
-            loadLevel(gameState.levelIndex);
+            gameState.timeRemaining = 0;
+            updateDashboard();
+            document.getElementById('gameover-summary').textContent = `Time ran out! Final Score: ${Math.floor(gameState.score)}`;
+            showScreen('game_over');
             return;
         }
     }
@@ -233,6 +292,8 @@ function gameLoop(timestamp) {
 
     if (gameState.screen === 'playing') {
         update(dt, timeSec);
+        renderer.render(gameState, timeSec);
+    } else if (['ready', 'paused', 'level_completed', 'game_over'].includes(gameState.screen)) {
         renderer.render(gameState, timeSec);
     } else {
         renderer.renderMenu(timeSec, gameState.settings);
