@@ -179,7 +179,7 @@ export function createRenderer(canvas) {
         }
     }
 
-    function drawCheckpointsAndFinish(checkpoints, finish, timeSec) {
+    function drawCheckpointsAndFinish(checkpoints, targets, finish, timeSec) {
         if (checkpoints) {
             for (const cp of checkpoints) {
                 const pulse = Math.sin(timeSec * 3.5) * 3;
@@ -198,6 +198,28 @@ export function createRenderer(canvas) {
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
                 ctx.fillText(cp.reached ? 'OK' : cp.label, cp.x, cp.y);
+                ctx.restore();
+            }
+        }
+
+        if (targets) {
+            for (const tgt of targets) {
+                const pulse = Math.sin(timeSec * 4.5) * 3;
+                ctx.save();
+                ctx.strokeStyle = tgt.reached ? '#2ec4b6' : '#ff2e63';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(tgt.x, tgt.y, tgt.radius + (tgt.reached ? 0 : pulse), 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.fillStyle = tgt.reached ? 'rgba(46, 196, 182, 0.25)' : 'rgba(255, 46, 99, 0.22)';
+                ctx.fill();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 10px system-ui, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(tgt.reached ? 'DONE' : tgt.label, tgt.x, tgt.y);
                 ctx.restore();
             }
         }
@@ -376,7 +398,7 @@ export function createRenderer(canvas) {
             drawWaterCurrents(state.level?.currents, timeSec);
             drawWhirlpools(state.level?.whirlpools, timeSec);
             drawEnvironment(timeSec);
-            drawCheckpointsAndFinish(state.checkpoints, state.finish, timeSec);
+            drawCheckpointsAndFinish(state.checkpoints, state.targets, state.finish, timeSec);
             drawObstacles(state.obstacles, timeSec);
             drawGates(state.gates);
             drawBoat(state.player, state.settings.boatColor);

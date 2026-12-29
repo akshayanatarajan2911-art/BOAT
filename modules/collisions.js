@@ -160,7 +160,7 @@ export function checkGateCollisions(player, gates, onCollision) {
     }
 }
 
-export function checkCheckpointsAndFinish(player, checkpoints, finish, onCheckpoint, onFinish) {
+export function checkCheckpointsAndFinish(player, checkpoints, targets, finish, onCheckpoint, onTarget, onFinish) {
     if (checkpoints) {
         for (const cp of checkpoints) {
             if (cp.reached) continue;
@@ -168,6 +168,17 @@ export function checkCheckpointsAndFinish(player, checkpoints, finish, onCheckpo
             if (dist < player.radius + cp.radius) {
                 cp.reached = true;
                 if (onCheckpoint) onCheckpoint(cp);
+            }
+        }
+    }
+
+    if (targets) {
+        for (const tgt of targets) {
+            if (tgt.reached) continue;
+            const dist = Math.hypot(player.x - tgt.x, player.y - tgt.y);
+            if (dist < player.radius + tgt.radius) {
+                tgt.reached = true;
+                if (onTarget) onTarget(tgt);
             }
         }
     }

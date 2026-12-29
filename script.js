@@ -32,6 +32,7 @@ const gameState = {
     screen: 'title', // 'title' | 'instructions' | 'settings' | 'playing'
     lastTime: 0,
     elapsedTime: 0,
+    timeRemaining: LEVELS[0].timeLimit ?? null,
     score: 0,
     progress: 0,
     levelIndex: 0,
@@ -53,6 +54,7 @@ const gameState = {
     obstacles: LEVELS[0].obstacles,
     gates: LEVELS[0].gates,
     checkpoints: LEVELS[0].checkpoints.map((cp) => ({ ...cp, reached: false })),
+    targets: (LEVELS[0].targets || []).map((t) => ({ ...t, reached: false })),
     finish: LEVELS[0].finish
 };
 
@@ -63,7 +65,9 @@ function loadLevel(index) {
     gameState.obstacles = gameState.level.obstacles;
     gameState.gates = gameState.level.gates;
     gameState.checkpoints = gameState.level.checkpoints.map((cp) => ({ ...cp, reached: false }));
+    gameState.targets = (gameState.level.targets || []).map((t) => ({ ...t, reached: false }));
     gameState.finish = gameState.level.finish;
+    gameState.timeRemaining = gameState.level.timeLimit ?? null;
     resetPlayer();
 }
 
@@ -143,7 +147,8 @@ function formatTime(seconds) {
 function updateDashboard() {
     dashboard.level.textContent = gameState.level.name;
     dashboard.score.textContent = Math.floor(gameState.score);
-    dashboard.timer.textContent = formatTime(gameState.elapsedTime);
+    const displayTime = gameState.timeRemaining !== null ? gameState.timeRemaining : gameState.elapsedTime;
+    dashboard.timer.textContent = formatTime(Math.max(0, displayTime));
     const pct = Math.round(gameState.progress);
     dashboard.progressText.textContent = `${pct}%`;
     dashboard.progressFill.style.width = `${pct}%`;
@@ -160,12 +165,17 @@ function update(dt, timeSec) {
     checkCheckpointsAndFinish(
         gameState.player,
         gameState.checkpoints,
+        gameState.targets,
         gameState.finish,
         () => {
             gameState.score += 100;
         },
         () => {
-            gameState.score += 250;
+            gameState.score += 150;
+        },
+        () => {
+            const timeBonus = gameState.timeRemaining !== null ? Math.round(gameState.timeRemaining * 10) : 0;
+            gameState.score += 250 + timeBonus;
             const nextLevel = (gameState.levelIndex + 1) % LEVELS.length;
             loadLevel(nextLevel);
         }
@@ -173,6 +183,13 @@ function update(dt, timeSec) {
 
     // Update timer, score, and course progress
     gameState.elapsedTime += dt;
+    if (gameState.timeRemaining !== null) {
+        gameState.timeRemaining -= dt;
+        if (gameState.timeRemaining <= 0) {
+            loadLevel(gameState.levelIndex);
+            return;
+        }
+    }
     const startX = 60;
     const finishX = gameState.finish.x;
     const rawProgress = ((gameState.player.x - startX) / (finishX - startX)) * 100;

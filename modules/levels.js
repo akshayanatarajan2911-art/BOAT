@@ -27,6 +27,7 @@ export const LEVELS = [
     {
         id: 2,
         name: 'Level 2: Tidal Surge',
+        timeLimit: 45,
         ambientCurrent: { vx: 15, vy: 0 },
         currents: [
             { x: 140, y: 75, width: 170, height: 450, vx: 0, vy: 135, strength: 1.6, oscillate: true, freq: 0.7 },
@@ -49,10 +50,16 @@ export const LEVELS = [
             { type: 'rotating', cx: 240, cy: 430, length: 110, thickness: 16, angularSpeed: -1.2, angle: 0 }
         ],
         checkpoints: [
-            { x: 240, y: 420, radius: 26, label: 'CP 1' },
-            { x: 520, y: 190, radius: 26, label: 'CP 2' }
+            { x: 180, y: 180, radius: 24, label: 'CP 1' },
+            { x: 240, y: 420, radius: 24, label: 'CP 2' },
+            { x: 420, y: 160, radius: 24, label: 'CP 3' },
+            { x: 520, y: 390, radius: 24, label: 'CP 4' }
         ],
-        finish: { x: 740, y: 300, radius: 30 }
+        targets: [
+            { x: 640, y: 150, radius: 26, label: 'TARGET A' },
+            { x: 640, y: 450, radius: 26, label: 'TARGET B' }
+        ],
+        finish: { x: 745, y: 300, radius: 30 }
     },
     {
         id: 3,
