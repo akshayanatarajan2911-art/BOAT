@@ -12,6 +12,7 @@ const audio = createAudio();
 
 const screens = {
     title: document.getElementById('title-screen'),
+    level_select: document.getElementById('level-select-screen'),
     instructions: document.getElementById('instructions-screen'),
     settings: document.getElementById('settings-screen'),
     ready: document.getElementById('ready-screen'),
@@ -100,15 +101,36 @@ function resetPlayer() {
     gameState.progress = 0;
 }
 
+function updateLevelSelectCards() {
+    gameState.levelStats.forEach((stats, idx) => {
+        const el = document.getElementById(`best-${idx}`);
+        if (el) {
+            el.textContent = stats.completed ? `Best: ${stats.bestScore} (Cleared)` : `Best: ${stats.bestScore}`;
+        }
+    });
+}
+
 // Menu Navigation
 document.getElementById('btn-play').addEventListener('click', () => {
     audio.unlock();
-    gameState.score = 0;
-    gameState.elapsedTime = 0;
-    loadLevel(0);
-    document.getElementById('ready-level-name').textContent = gameState.level.name;
-    updateDashboard();
-    showScreen('ready');
+    updateLevelSelectCards();
+    showScreen('level_select');
+});
+
+document.getElementById('btn-level-back').addEventListener('click', () => {
+    showScreen('title');
+});
+
+document.querySelectorAll('.level-card').forEach((card) => {
+    card.addEventListener('click', () => {
+        const levelIdx = Number(card.dataset.level);
+        gameState.score = 0;
+        gameState.elapsedTime = 0;
+        loadLevel(levelIdx);
+        document.getElementById('ready-level-name').textContent = gameState.level.name;
+        updateDashboard();
+        showScreen('ready');
+    });
 });
 
 document.getElementById('btn-start-race').addEventListener('click', () => {
