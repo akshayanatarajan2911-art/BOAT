@@ -151,8 +151,8 @@ function updateDashboard() {
 
 function update(dt, timeSec) {
     const input = controls.getInputState();
-    updatePhysics(gameState.player, input, dt, gameState.level);
-    updateFloatingLogs(gameState.obstacles, dt, bounds);
+    updatePhysics(gameState.player, input, dt, gameState.level, timeSec);
+    updateFloatingLogs(gameState.obstacles, dt, bounds, timeSec);
     updateGates(gameState.gates, timeSec);
     resolveBoundaryCollisions(gameState.player, bounds);
     checkObstacleCollisions(gameState.player, gameState.obstacles);

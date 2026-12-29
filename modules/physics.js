@@ -1,12 +1,13 @@
-export function getWaterCurrentAt(x, y, level) {
+export function getWaterCurrentAt(x, y, level, timeSec = 0) {
     let totalVx = level?.ambientCurrent?.vx ?? 0;
     let totalVy = level?.ambientCurrent?.vy ?? 0;
 
     if (level?.currents) {
         for (const c of level.currents) {
             if (x >= c.x && x <= c.x + c.width && y >= c.y && y <= c.y + c.height) {
-                totalVx += c.vx;
-                totalVy += c.vy;
+                const factor = c.oscillate ? Math.sin(timeSec * (c.freq || 0.7)) : 1;
+                totalVx += c.vx * factor;
+                totalVy += c.vy * factor;
             }
         }
     }
@@ -14,7 +15,31 @@ export function getWaterCurrentAt(x, y, level) {
     return { vx: totalVx, vy: totalVy };
 }
 
-export function updatePhysics(player, input, dt, level) {
+function applyWhirlpools(player, whirlpools, dt) {
+    if (!whirlpools) return;
+
+    for (const wp of whirlpools) {
+        const dx = wp.x - player.x;
+        const dy = wp.y - player.y;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist > 4 && dist < wp.radius) {
+            const nx = dx / dist;
+            const ny = dy / dist;
+            const falloff = 1 - dist / wp.radius;
+            const pull = wp.pullStrength * falloff * dt;
+
+            // Inward pull + tangential swirl
+            const tx = -ny * wp.spinDir;
+            const ty = nx * wp.spinDir;
+
+            player.vx += (nx * 0.7 + tx * 0.9) * pull;
+            player.vy += (ny * 0.7 + ty * 0.9) * pull;
+        }
+    }
+}
+
+export function updatePhysics(player, input, dt, level, timeSec = 0) {
     const baseAccel = 360;
     const sprintMultiplier = 1.65;
     const reverseAccel = 200;
@@ -53,10 +78,13 @@ export function updatePhysics(player, input, dt, level) {
     }
 
     // Water current influence at the boat's current position
-    const current = getWaterCurrentAt(player.x, player.y, level);
+    const current = getWaterCurrentAt(player.x, player.y, level, timeSec);
     const currentBlend = 1.6 * dt;
     player.vx += (current.vx - player.vx * 0.05) * currentBlend;
     player.vy += (current.vy - player.vy * 0.05) * currentBlend;
+
+    // Whirlpool vortex forces
+    applyWhirlpools(player, level?.whirlpools, dt);
 
     // Lateral grip: reduce sideways drift while preserving forward momentum
     const forwardSpeed = player.vx * forwardX + player.vy * forwardY;

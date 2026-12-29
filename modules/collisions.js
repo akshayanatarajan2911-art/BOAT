@@ -18,27 +18,38 @@ export function resolveBoundaryCollisions(entity, bounds) {
     }
 }
 
-export function updateFloatingLogs(obstacles, dt, bounds) {
+export function updateFloatingLogs(obstacles, dt, bounds, timeSec = 0) {
     for (const obs of obstacles) {
-        if (obs.type !== 'log') continue;
+        if (obs.type === 'moving_barrier') {
+            obs.x = obs.baseX + Math.sin(timeSec * obs.speed) * obs.range;
+            continue;
+        }
+
+        if (obs.type !== 'log' && obs.type !== 'barrel') continue;
 
         obs.x += (obs.vx || 0) * dt;
         obs.y += (obs.vy || 0) * dt;
 
-        // Bounce logs gently off playfield bounds
-        if (obs.x < 20) {
-            obs.x = 20;
+        const w = obs.width ?? obs.radius * 2;
+        const h = obs.height ?? obs.radius * 2;
+        const minX = obs.type === 'barrel' ? obs.radius + 20 : 20;
+        const maxX = obs.type === 'barrel' ? bounds.width - 20 - obs.radius : bounds.width - 20 - w;
+        const minY = obs.type === 'barrel' ? obs.radius + 32 : 32;
+        const maxY = obs.type === 'barrel' ? bounds.height - 32 - obs.radius : bounds.height - 32 - h;
+
+        if (obs.x < minX) {
+            obs.x = minX;
             obs.vx = Math.abs(obs.vx || 0);
-        } else if (obs.x + obs.width > bounds.width - 20) {
-            obs.x = bounds.width - 20 - obs.width;
+        } else if (obs.x > maxX) {
+            obs.x = maxX;
             obs.vx = -Math.abs(obs.vx || 0);
         }
 
-        if (obs.y < 32) {
-            obs.y = 32;
+        if (obs.y < minY) {
+            obs.y = minY;
             obs.vy = Math.abs(obs.vy || 0);
-        } else if (obs.y + obs.height > bounds.height - 32) {
-            obs.y = bounds.height - 32 - obs.height;
+        } else if (obs.y > maxY) {
+            obs.y = maxY;
             obs.vy = -Math.abs(obs.vy || 0);
         }
     }
@@ -194,7 +205,7 @@ export function checkObstacleCollisions(player, obstacles, onCollision) {
 
                 if (onCollision) onCollision(player, obs);
             }
-        } else if (obs.type === 'barrier') {
+        } else if (obs.type === 'barrier' || obs.type === 'moving_barrier') {
             resolveCircleVsRect(player, obs, 0.35, () => {
                 if (onCollision) onCollision(player, obs);
             });

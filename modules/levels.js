@@ -26,24 +26,27 @@ export const LEVELS = [
     },
     {
         id: 2,
-        name: 'Level 2: Cross-Currents',
-        ambientCurrent: { vx: 12, vy: 10 },
+        name: 'Level 2: Tidal Surge',
+        ambientCurrent: { vx: 15, vy: 0 },
         currents: [
-            { x: 150, y: 80, width: 150, height: 440, vx: 0, vy: 95, strength: 1.3 },
-            { x: 350, y: 100, width: 150, height: 400, vx: 0, vy: -105, strength: 1.4 },
-            { x: 540, y: 220, width: 200, height: 160, vx: 110, vy: -35, strength: 1.5 }
+            { x: 140, y: 75, width: 170, height: 450, vx: 0, vy: 135, strength: 1.6, oscillate: true, freq: 0.7 },
+            { x: 340, y: 90, width: 170, height: 420, vx: 0, vy: -145, strength: 1.7, oscillate: true, freq: 0.85 },
+            { x: 540, y: 190, width: 210, height: 220, vx: 140, vy: -40, strength: 1.8, oscillate: true, freq: 0.6 }
+        ],
+        whirlpools: [
+            { x: 325, y: 300, radius: 68, pullStrength: 170, spinDir: 1 },
+            { x: 560, y: 140, radius: 60, pullStrength: 150, spinDir: -1 }
         ],
         obstacles: [
-            { type: 'rock', x: 325, y: 180, radius: 26 },
-            { type: 'rock', x: 325, y: 420, radius: 26 },
-            { type: 'log', x: 185, y: 260, width: 74, height: 18, vx: 0, vy: 22 },
-            { type: 'log', x: 385, y: 310, width: 74, height: 18, vx: 0, vy: -24 },
-            { type: 'barrier', x: 560, y: 130, width: 120, height: 22 },
-            { type: 'barrier', x: 560, y: 450, width: 120, height: 22 }
+            { type: 'barrel', x: 200, y: 200, radius: 16, vx: 0, vy: 28 },
+            { type: 'barrel', x: 400, y: 380, radius: 16, vx: 0, vy: -30 },
+            { type: 'barrel', x: 610, y: 420, radius: 16, vx: 22, vy: 0 },
+            { type: 'moving_barrier', x: 230, y: 120, width: 90, height: 20, baseX: 230, range: 70, speed: 1.4 },
+            { type: 'moving_barrier', x: 520, y: 455, width: 100, height: 20, baseX: 520, range: 80, speed: 1.6 }
         ],
         gates: [
-            { type: 'rotating', cx: 480, cy: 300, length: 130, thickness: 16, angularSpeed: 1.2, angle: 0 },
-            { type: 'swinging', pivotX: 250, pivotY: 110, length: 110, thickness: 16, baseAngle: Math.PI / 2, swingArc: 0.9, speed: 1.8 }
+            { type: 'rotating', cx: 470, cy: 295, length: 130, thickness: 16, angularSpeed: 1.35, angle: 0 },
+            { type: 'rotating', cx: 240, cy: 430, length: 110, thickness: 16, angularSpeed: -1.2, angle: 0 }
         ],
         checkpoints: [
             { x: 240, y: 420, radius: 26, label: 'CP 1' },

@@ -43,9 +43,12 @@ export function createRenderer(canvas) {
         if (!currents) return;
 
         for (const c of currents) {
-            const angle = Math.atan2(c.vy, c.vx);
-            const speed = Math.hypot(c.vx, c.vy);
-            const alpha = Math.min(0.28, 0.1 + c.strength * 0.07);
+            const factor = c.oscillate ? Math.sin(timeSec * (c.freq || 0.7)) : 1;
+            const curVx = c.vx * factor;
+            const curVy = c.vy * factor;
+            const angle = Math.atan2(curVy, curVx);
+            const speed = Math.hypot(curVx, curVy);
+            const alpha = Math.min(0.28, 0.1 + c.strength * Math.abs(factor) * 0.07);
 
             // Tinted current zone
             ctx.fillStyle = `rgba(0, 210, 255, ${alpha})`;
@@ -220,9 +223,33 @@ export function createRenderer(canvas) {
         }
     }
 
+    function drawWhirlpools(whirlpools, timeSec) {
+        if (!whirlpools) return;
+
+        for (const wp of whirlpools) {
+            ctx.save();
+            ctx.translate(wp.x, wp.y);
+            ctx.rotate(timeSec * 2.5 * wp.spinDir);
+
+            for (let r = 14; r <= wp.radius; r += 14) {
+                ctx.strokeStyle = `rgba(0, 210, 255, ${0.45 - (r / wp.radius) * 0.3})`;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(0, 0, r, 0, Math.PI * 1.4);
+                ctx.stroke();
+            }
+
+            ctx.fillStyle = '#0b192c';
+            ctx.beginPath();
+            ctx.arc(0, 0, 8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+    }
+
     function drawObstacles(obstacles, timeSec) {
         for (const obs of obstacles) {
-            if (obs.type === 'barrier') {
+            if (obs.type === 'barrier' || obs.type === 'moving_barrier') {
                 // Wooden barrier
                 ctx.fillStyle = '#5c3a21';
                 ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
@@ -254,6 +281,18 @@ export function createRenderer(canvas) {
                 ctx.beginPath();
                 ctx.moveTo(obs.x + 8, obs.y + obs.height / 2 + bob);
                 ctx.lineTo(obs.x + obs.width - 8, obs.y + obs.height / 2 + bob);
+                ctx.stroke();
+            } else if (obs.type === 'barrel') {
+                // Floating hazard barrel
+                ctx.fillStyle = '#e63946';
+                ctx.beginPath();
+                ctx.arc(obs.x, obs.y, obs.radius, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = '#ffd500';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(obs.x, obs.y, obs.radius * 0.65, 0, Math.PI * 2);
                 ctx.stroke();
             } else {
                 // Rock with animated water foam ring
@@ -335,6 +374,7 @@ export function createRenderer(canvas) {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             drawAnimatedWater(timeSec);
             drawWaterCurrents(state.level?.currents, timeSec);
+            drawWhirlpools(state.level?.whirlpools, timeSec);
             drawEnvironment(timeSec);
             drawCheckpointsAndFinish(state.checkpoints, state.finish, timeSec);
             drawObstacles(state.obstacles, timeSec);
