@@ -4,7 +4,7 @@ export function createRenderer(canvas) {
 
     function spawnWakeParticles(player) {
         const speed = Math.hypot(player.vx || 0, player.vy || 0);
-        if (speed < 25) return;
+        if (speed < 25 || particles.length >= 120) return;
 
         const count = player.isSprinting ? 3 : 1;
         for (let i = 0; i < count; i++) {
@@ -469,7 +469,9 @@ export function createRenderer(canvas) {
             drawCheckpointsAndFinish(state.checkpoints, state.targets, state.finish, timeSec);
             drawObstacles(state.obstacles, timeSec);
             drawGates(state.gates);
-            spawnWakeParticles(state.player);
+            if (state.screen === 'playing') {
+                spawnWakeParticles(state.player);
+            }
             updateAndDrawParticles(0.016);
             drawBoat(state.player, state.settings.boatColor);
             drawEnvironmentParticles(state.level?.id, timeSec);
