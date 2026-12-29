@@ -1,33 +1,48 @@
-export function updatePhysics(player, input, dt) {
-    const baseThrust = 340;
+export function updatePhysics(player, input, dt, waterCurrent = { x: 24, y: 6 }) {
+    const baseAccel = 360;
     const sprintMultiplier = 1.65;
-    const maxSpeed = input.sprint ? 380 : 250;
-    const turnSpeed = 3.6;
-    const waterDrag = 0.985;
-    const lateralGrip = 0.9;
+    const reverseAccel = 200;
+    const brakeDecel = 240;
+    const maxSpeed = input.sprint ? 390 : 260;
+    const turnSpeed = 3.5;
+
+    // Linear & quadratic water friction
+    const linearFriction = 0.45;
+    const quadraticDrag = 0.0018;
+    const lateralGrip = 0.88;
 
     player.isSprinting = Boolean(input.sprint && input.forward);
 
-    // Responsive rotation
+    // Rotation responsiveness scales slightly with forward momentum
+    const speed = Math.hypot(player.vx, player.vy);
+    const turnFactor = 0.65 + Math.min(speed / 260, 1) * 0.35;
     const steerInput = (input.right ? 1 : 0) - (input.left ? 1 : 0);
     if (steerInput !== 0) {
-        player.angle += steerInput * turnSpeed * dt;
+        player.angle += steerInput * turnSpeed * turnFactor * dt;
     }
 
-    // Forward / Reverse thrust
-    const thrust = player.isSprinting ? baseThrust * sprintMultiplier : baseThrust;
     const forwardX = Math.cos(player.angle);
     const forwardY = Math.sin(player.angle);
 
+    // Acceleration & Deceleration
     if (input.forward) {
-        player.vx += forwardX * thrust * dt;
-        player.vy += forwardY * thrust * dt;
+        const accel = player.isSprinting ? baseAccel * sprintMultiplier : baseAccel;
+        player.vx += forwardX * accel * dt;
+        player.vy += forwardY * accel * dt;
     } else if (input.backward) {
-        player.vx -= forwardX * (baseThrust * 0.55) * dt;
-        player.vy -= forwardY * (baseThrust * 0.55) * dt;
+        // Active deceleration if moving forward, otherwise reverse acceleration
+        const forwardVel = player.vx * forwardX + player.vy * forwardY;
+        const decel = forwardVel > 10 ? brakeDecel : reverseAccel;
+        player.vx -= forwardX * decel * dt;
+        player.vy -= forwardY * decel * dt;
     }
 
-    // Reduce sideways drift so the boat carves cleanly through turns
+    // Water current influence (blends boat momentum toward current)
+    const currentBlend = 1.2 * dt;
+    player.vx += (waterCurrent.x - player.vx * 0.05) * currentBlend;
+    player.vy += (waterCurrent.y - player.vy * 0.05) * currentBlend;
+
+    // Lateral grip: reduce sideways drift while preserving forward momentum
     const forwardSpeed = player.vx * forwardX + player.vy * forwardY;
     const rightX = -forwardY;
     const rightY = forwardX;
@@ -36,15 +51,19 @@ export function updatePhysics(player, input, dt) {
     player.vx = forwardX * forwardSpeed + rightX * lateralSpeed;
     player.vy = forwardY * forwardSpeed + rightY * lateralSpeed;
 
-    // Apply water drag
-    const damping = Math.pow(waterDrag, dt * 60);
-    player.vx *= damping;
-    player.vy *= damping;
+    // Water friction (linear + quadratic drag)
+    const currentSpeed = Math.hypot(player.vx, player.vy);
+    if (currentSpeed > 0.01) {
+        const dragForce = linearFriction + quadraticDrag * currentSpeed;
+        const dragFactor = Math.max(0, 1 - dragForce * dt);
+        player.vx *= dragFactor;
+        player.vy *= dragFactor;
+    }
 
     // Clamp max speed
-    const speed = Math.hypot(player.vx, player.vy);
-    if (speed > maxSpeed) {
-        const scale = maxSpeed / speed;
+    const finalSpeed = Math.hypot(player.vx, player.vy);
+    if (finalSpeed > maxSpeed) {
+        const scale = maxSpeed / finalSpeed;
         player.vx *= scale;
         player.vy *= scale;
     }

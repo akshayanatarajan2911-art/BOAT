@@ -21,6 +21,7 @@ const bounds = {
 const gameState = {
     screen: 'title', // 'title' | 'instructions' | 'settings' | 'playing'
     lastTime: 0,
+    waterCurrent: { x: 24, y: 6 },
     settings: {
         difficulty: 'normal',
         boatColor: '#ff6500',
@@ -100,7 +101,7 @@ window.addEventListener('keydown', (e) => {
 
 function update(dt) {
     const input = controls.getInputState();
-    updatePhysics(gameState.player, input, dt);
+    updatePhysics(gameState.player, input, dt, gameState.waterCurrent);
     resolveBoundaryCollisions(gameState.player, bounds);
     checkCircleCollisions(gameState.player, gameState.obstacles);
 }
