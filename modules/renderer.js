@@ -1,5 +1,73 @@
 export function createRenderer(canvas) {
     const ctx = canvas.getContext('2d');
+    const particles = [];
+
+    function spawnWakeParticles(player) {
+        const speed = Math.hypot(player.vx || 0, player.vy || 0);
+        if (speed < 25) return;
+
+        const count = player.isSprinting ? 3 : 1;
+        for (let i = 0; i < count; i++) {
+            const backX = player.x - Math.cos(player.angle) * (player.radius * 0.9);
+            const backY = player.y - Math.sin(player.angle) * (player.radius * 0.9);
+            particles.push({
+                x: backX + (Math.random() - 0.5) * 8,
+                y: backY + (Math.random() - 0.5) * 8,
+                vx: -Math.cos(player.angle) * (20 + Math.random() * 25) + (Math.random() - 0.5) * 20,
+                vy: -Math.sin(player.angle) * (20 + Math.random() * 25) + (Math.random() - 0.5) * 20,
+                life: 0.45 + Math.random() * 0.25,
+                maxLife: 0.7,
+                size: player.isSprinting ? 4 : 3,
+                color: player.isSprinting ? '0, 210, 255' : '255, 255, 255'
+            });
+        }
+    }
+
+    function updateAndDrawParticles(dt = 0.016) {
+        for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.life -= dt;
+
+            if (p.life <= 0) {
+                particles.splice(i, 1);
+                continue;
+            }
+
+            const alpha = Math.max(0, p.life / p.maxLife) * 0.65;
+            ctx.fillStyle = `rgba(${p.color}, ${alpha})`;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size * (p.life / p.maxLife), 0, Math.PI * 2);
+            ctx.fill();
+        }
+    }
+
+    function drawEnvironmentParticles(levelId, timeSec) {
+        if (levelId === 3) {
+            // Stormy Ocean: diagonal rain streaks
+            ctx.strokeStyle = 'rgba(200, 230, 255, 0.28)';
+            ctx.lineWidth = 1.5;
+            for (let i = 0; i < 40; i++) {
+                const rx = ((i * 73 + timeSec * 320) % (canvas.width + 60)) - 30;
+                const ry = ((i * 59 + timeSec * 520) % (canvas.height + 40)) - 20;
+                ctx.beginPath();
+                ctx.moveTo(rx, ry);
+                ctx.lineTo(rx - 10, ry + 18);
+                ctx.stroke();
+            }
+        } else if (levelId === 2) {
+            // Tidal Surge: sea spray droplets
+            ctx.fillStyle = 'rgba(0, 210, 255, 0.22)';
+            for (let i = 0; i < 16; i++) {
+                const sx = ((i * 91 + timeSec * 90) % canvas.width);
+                const sy = ((i * 53 + Math.sin(timeSec * 2 + i) * 30) % canvas.height);
+                ctx.beginPath();
+                ctx.arc(sx, sy, 2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+    }
 
     function drawAnimatedWater(timeSec) {
         // Deep-to-mid water gradient
@@ -401,7 +469,10 @@ export function createRenderer(canvas) {
             drawCheckpointsAndFinish(state.checkpoints, state.targets, state.finish, timeSec);
             drawObstacles(state.obstacles, timeSec);
             drawGates(state.gates);
+            spawnWakeParticles(state.player);
+            updateAndDrawParticles(0.016);
             drawBoat(state.player, state.settings.boatColor);
+            drawEnvironmentParticles(state.level?.id, timeSec);
         }
     };
 }
