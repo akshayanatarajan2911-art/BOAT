@@ -63,32 +63,36 @@ export const LEVELS = [
     },
     {
         id: 3,
-        name: 'Level 3: Raging Rapids',
-        ambientCurrent: { vx: 25, vy: -10 },
+        name: 'Level 3: Stormy Ocean',
+        timeLimit: 40,
+        ambientCurrent: { vx: 30, vy: -15 },
         currents: [
-            { x: 120, y: 70, width: 260, height: 150, vx: 140, vy: 55, strength: 1.8 },
-            { x: 420, y: 70, width: 260, height: 150, vx: 120, vy: -70, strength: 1.8 },
-            { x: 180, y: 250, width: 460, height: 110, vx: -155, vy: 20, strength: 2.0 },
-            { x: 140, y: 390, width: 520, height: 140, vx: 135, vy: -45, strength: 1.9 }
+            { x: 110, y: 70, width: 270, height: 155, vx: 165, vy: 70, strength: 2.1, oscillate: true, freq: 1.1 },
+            { x: 420, y: 70, width: 270, height: 155, vx: 145, vy: -85, strength: 2.2, oscillate: true, freq: 0.9 },
+            { x: 160, y: 250, width: 480, height: 115, vx: -175, vy: 35, strength: 2.4, oscillate: true, freq: 1.3 },
+            { x: 130, y: 390, width: 540, height: 140, vx: 160, vy: -60, strength: 2.2, oscillate: true, freq: 1.0 }
+        ],
+        whirlpools: [
+            { x: 310, y: 295, radius: 85, pullStrength: 210, spinDir: 1 },
+            { x: 540, y: 215, radius: 90, pullStrength: 230, spinDir: -1 }
         ],
         obstacles: [
-            { type: 'rock', x: 240, y: 210, radius: 24 },
-            { type: 'rock', x: 410, y: 305, radius: 30 },
-            { type: 'rock', x: 580, y: 210, radius: 24 },
-            { type: 'log', x: 260, y: 295, width: 80, height: 18, vx: -28, vy: 0 },
-            { type: 'log', x: 480, y: 440, width: 80, height: 18, vx: 25, vy: 0 },
-            { type: 'barrier', x: 150, y: 130, width: 22, height: 100 },
-            { type: 'barrier', x: 640, y: 360, width: 22, height: 110 }
+            { type: 'rock', x: 220, y: 190, radius: 24 },
+            { type: 'rock', x: 600, y: 420, radius: 26 },
+            { type: 'log', x: 260, y: 295, width: 80, height: 18, vx: -65, vy: 0 },
+            { type: 'barrel', x: 430, y: 150, radius: 16, vx: 0, vy: 62 },
+            { type: 'barrel', x: 490, y: 430, radius: 16, vx: 70, vy: 0 },
+            { type: 'moving_barrier', x: 190, y: 440, width: 110, height: 22, baseX: 190, range: 95, speed: 1.9 },
+            { type: 'moving_barrier', x: 460, y: 110, width: 110, height: 22, baseX: 460, range: 90, speed: 2.1 }
         ],
         gates: [
-            { type: 'horizontal', x: 290, y: 135, width: 140, height: 18, baseX: 290, range: 120, speed: 2.0 },
-            { type: 'vertical', x: 680, y: 170, width: 18, height: 120, baseY: 170, range: 100, speed: 2.2 },
-            { type: 'rotating', cx: 360, cy: 380, length: 120, thickness: 16, angularSpeed: -1.6, angle: 0 },
-            { type: 'swinging', pivotX: 540, pivotY: 500, length: 115, thickness: 16, baseAngle: -Math.PI / 2, swingArc: 1.0, speed: 2.1 }
+            { type: 'swinging', pivotX: 360, pivotY: 110, length: 120, thickness: 16, baseAngle: Math.PI / 2, swingArc: 1.05, speed: 2.1 },
+            { type: 'swinging', pivotX: 540, pivotY: 500, length: 120, thickness: 16, baseAngle: -Math.PI / 2, swingArc: 1.05, speed: 2.3 },
+            { type: 'rotating', cx: 650, cy: 300, length: 115, thickness: 16, angularSpeed: -1.8, angle: 0 }
         ],
         checkpoints: [
-            { x: 260, y: 160, radius: 26, label: 'CP 1' },
-            { x: 510, y: 360, radius: 26, label: 'CP 2' }
+            { x: 260, y: 160, radius: 24, label: 'CP 1' },
+            { x: 510, y: 360, radius: 24, label: 'CP 2' }
         ],
         finish: { x: 740, y: 300, radius: 30 }
     }
