@@ -110,7 +110,7 @@ function gameLoop(timestamp) {
 
     if (gameState.screen === 'playing') {
         update(dt);
-        renderer.render(gameState);
+        renderer.render(gameState, timestamp / 1000);
     } else {
         renderer.renderMenu(timestamp / 1000, gameState.settings);
     }

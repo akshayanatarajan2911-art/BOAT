@@ -1,49 +1,134 @@
 export function createRenderer(canvas) {
     const ctx = canvas.getContext('2d');
 
-    function drawBackground() {
-        ctx.fillStyle = '#1e3e62';
+    function drawAnimatedWater(timeSec) {
+        // Deep-to-mid water gradient
+        const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+        grad.addColorStop(0, '#102a43');
+        grad.addColorStop(0.5, '#1e3e62');
+        grad.addColorStop(1, '#102a43');
+        ctx.fillStyle = grad;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
-    }
 
-    function drawRacingBackground(timeSec, boatColor = '#ff6500') {
-        drawBackground();
-
-        // Animated water speed lines
-        ctx.strokeStyle = 'rgba(0, 210, 255, 0.18)';
+        // Animated water ripples
+        ctx.strokeStyle = 'rgba(0, 210, 255, 0.14)';
         ctx.lineWidth = 2;
-        const speed = 260;
-        for (let i = 0; i < 14; i++) {
-            const y = (i * 45 + 20) % canvas.height;
-            const length = 60 + (i % 3) * 40;
-            const x = canvas.width - (((timeSec * speed + i * 130) % (canvas.width + length)));
+        for (let row = 0; row < 10; row++) {
+            const baseY = 55 + row * 54;
             ctx.beginPath();
-            ctx.moveTo(x, y);
-            ctx.lineTo(x + length, y);
+            for (let x = 0; x <= canvas.width; x += 24) {
+                const wave = Math.sin(x * 0.02 + timeSec * 2.2 + row) * 4;
+                if (x === 0) {
+                    ctx.moveTo(x, baseY + wave);
+                } else {
+                    ctx.lineTo(x, baseY + wave);
+                }
+            }
             ctx.stroke();
         }
 
-        // Racing lane buoys scrolling across top and bottom
-        const buoySpacing = 120;
-        const buoyOffset = (timeSec * 180) % buoySpacing;
-        for (let x = -buoyOffset; x < canvas.width + buoySpacing; x += buoySpacing) {
-            ctx.fillStyle = '#ff6500';
+        // Subtle drifting water sparkles
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+        for (let i = 0; i < 18; i++) {
+            const x = ((i * 97 + timeSec * 25) % canvas.width);
+            const y = 40 + ((i * 67) % (canvas.height - 80));
+            const r = 1.5 + Math.sin(timeSec * 3 + i) * 0.8;
             ctx.beginPath();
-            ctx.arc(x, 60, 7, 0, Math.PI * 2);
-            ctx.arc(x, canvas.height - 60, 7, 0, Math.PI * 2);
+            ctx.arc(x, y, Math.max(0.5, r), 0, Math.PI * 2);
             ctx.fill();
         }
+    }
 
-        // Demo racing boat cruising in the background
-        const demoX = ((timeSec * 220) % (canvas.width + 120)) - 60;
-        const demoY = canvas.height * 0.72 + Math.sin(timeSec * 3) * 18;
-        drawBoat({ x: demoX, y: demoY, angle: 0, radius: 20 }, boatColor);
+    function drawEnvironment(timeSec) {
+        // Top & bottom sandy shorelines
+        ctx.fillStyle = '#d4a373';
+        ctx.fillRect(0, 0, canvas.width, 22);
+        ctx.fillRect(0, canvas.height - 22, canvas.width, 22);
+
+        // Grass strips
+        ctx.fillStyle = '#2d6a4f';
+        ctx.fillRect(0, 0, canvas.width, 10);
+        ctx.fillRect(0, canvas.height - 10, canvas.width, 10);
+
+        // Shore foam
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+        ctx.lineWidth = 2;
+        const foamShift = Math.sin(timeSec * 2.5) * 2;
+        ctx.beginPath();
+        ctx.moveTo(0, 24 + foamShift);
+        ctx.lineTo(canvas.width, 24 + foamShift);
+        ctx.moveTo(0, canvas.height - 24 - foamShift);
+        ctx.lineTo(canvas.width, canvas.height - 24 - foamShift);
+        ctx.stroke();
+
+        // Start / Finish racing line on the left
+        const lineX = 90;
+        const squareSize = 12;
+        for (let y = 40; y < canvas.height - 40; y += squareSize) {
+            const isEven = Math.floor(y / squareSize) % 2 === 0;
+            ctx.fillStyle = isEven ? 'rgba(255, 255, 255, 0.45)' : 'rgba(11, 25, 44, 0.45)';
+            ctx.fillRect(lineX, y, 8, squareSize);
+        }
+
+        // Racing lane buoys
+        for (let x = 140; x < canvas.width - 60; x += 130) {
+            ctx.fillStyle = '#ff6500';
+            ctx.beginPath();
+            ctx.arc(x, 42, 6, 0, Math.PI * 2);
+            ctx.arc(x, canvas.height - 42, 6, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(x, 42, 2.5, 0, Math.PI * 2);
+            ctx.arc(x, canvas.height - 42, 2.5, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    }
+
+    function drawObstacles(obstacles, timeSec) {
+        for (const obs of obstacles) {
+            // Animated water foam ring around rock/island
+            const pulse = Math.sin(timeSec * 3 + obs.x) * 2;
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(obs.x, obs.y, obs.radius + 5 + pulse, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Rock/island body
+            ctx.fillStyle = '#6c757d';
+            ctx.beginPath();
+            ctx.arc(obs.x, obs.y, obs.radius, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Highlight
+            ctx.fillStyle = '#8b9bb4';
+            ctx.beginPath();
+            ctx.arc(obs.x - obs.radius * 0.25, obs.y - obs.radius * 0.25, obs.radius * 0.45, 0, Math.PI * 2);
+            ctx.fill();
+        }
     }
 
     function drawBoat(player, color = '#ff6500') {
+        const speed = Math.hypot(player.vx || 0, player.vy || 0);
+
         ctx.save();
         ctx.translate(player.x, player.y);
         ctx.rotate(player.angle);
+
+        // Wake trail when moving
+        if (speed > 15) {
+            const wakeLen = Math.min(36, speed * 0.14);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(-player.radius * 0.7, -player.radius * 0.35);
+            ctx.lineTo(-player.radius - wakeLen, -player.radius * 0.85);
+            ctx.moveTo(-player.radius * 0.7, player.radius * 0.35);
+            ctx.lineTo(-player.radius - wakeLen, player.radius * 0.85);
+            ctx.stroke();
+        }
 
         // Boat hull
         ctx.fillStyle = color;
@@ -55,16 +140,23 @@ export function createRenderer(canvas) {
         ctx.closePath();
         ctx.fill();
 
+        // Cockpit accent
+        ctx.fillStyle = '#0b192c';
+        ctx.beginPath();
+        ctx.ellipse(-player.radius * 0.15, 0, player.radius * 0.35, player.radius * 0.22, 0, 0, Math.PI * 2);
+        ctx.fill();
+
         ctx.restore();
     }
 
-    function drawObstacles(obstacles) {
-        ctx.fillStyle = '#8b9bb4';
-        for (const obs of obstacles) {
-            ctx.beginPath();
-            ctx.arc(obs.x, obs.y, obs.radius, 0, Math.PI * 2);
-            ctx.fill();
-        }
+    function drawRacingBackground(timeSec, boatColor = '#ff6500') {
+        drawAnimatedWater(timeSec);
+        drawEnvironment(timeSec);
+
+        // Demo racing boat cruising in the background
+        const demoX = ((timeSec * 220) % (canvas.width + 120)) - 60;
+        const demoY = canvas.height * 0.72 + Math.sin(timeSec * 3) * 18;
+        drawBoat({ x: demoX, y: demoY, angle: 0, radius: 20, vx: 220, vy: 0 }, boatColor);
     }
 
     return {
@@ -72,10 +164,11 @@ export function createRenderer(canvas) {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             drawRacingBackground(timeSec, settings?.boatColor);
         },
-        render(state) {
+        render(state, timeSec = 0) {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
-            drawBackground();
-            drawObstacles(state.obstacles);
+            drawAnimatedWater(timeSec);
+            drawEnvironment(timeSec);
+            drawObstacles(state.obstacles, timeSec);
             drawBoat(state.player, state.settings.boatColor);
         }
     };
