@@ -12,6 +12,10 @@ export const LEVELS = [
             { type: 'rock', x: 540, y: 290, radius: 28 },
             { type: 'log', x: 360, y: 165, width: 70, height: 18, vx: 16, vy: 0 },
             { type: 'barrier', x: 420, y: 450, width: 110, height: 20 }
+        ],
+        gates: [
+            { type: 'horizontal', x: 320, y: 230, width: 160, height: 18, baseX: 320, range: 110, speed: 1.4 },
+            { type: 'vertical', x: 640, y: 220, width: 18, height: 140, baseY: 220, range: 90, speed: 1.6 }
         ]
     },
     {
@@ -30,6 +34,10 @@ export const LEVELS = [
             { type: 'log', x: 385, y: 310, width: 74, height: 18, vx: 0, vy: -24 },
             { type: 'barrier', x: 560, y: 130, width: 120, height: 22 },
             { type: 'barrier', x: 560, y: 450, width: 120, height: 22 }
+        ],
+        gates: [
+            { type: 'rotating', cx: 480, cy: 300, length: 130, thickness: 16, angularSpeed: 1.2, angle: 0 },
+            { type: 'swinging', pivotX: 250, pivotY: 110, length: 110, thickness: 16, baseAngle: Math.PI / 2, swingArc: 0.9, speed: 1.8 }
         ]
     },
     {
@@ -50,6 +58,12 @@ export const LEVELS = [
             { type: 'log', x: 480, y: 440, width: 80, height: 18, vx: 25, vy: 0 },
             { type: 'barrier', x: 150, y: 130, width: 22, height: 100 },
             { type: 'barrier', x: 640, y: 360, width: 22, height: 110 }
+        ],
+        gates: [
+            { type: 'horizontal', x: 290, y: 135, width: 140, height: 18, baseX: 290, range: 120, speed: 2.0 },
+            { type: 'vertical', x: 680, y: 170, width: 18, height: 120, baseY: 170, range: 100, speed: 2.2 },
+            { type: 'rotating', cx: 360, cy: 380, length: 120, thickness: 16, angularSpeed: -1.6, angle: 0 },
+            { type: 'swinging', pivotX: 540, pivotY: 500, length: 115, thickness: 16, baseAngle: -Math.PI / 2, swingArc: 1.0, speed: 2.1 }
         ]
     }
 ];

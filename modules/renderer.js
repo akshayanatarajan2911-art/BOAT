@@ -151,6 +151,45 @@ export function createRenderer(canvas) {
         }
     }
 
+    function drawGates(gates) {
+        if (!gates) return;
+
+        for (const gate of gates) {
+            if (gate.type === 'horizontal' || gate.type === 'vertical') {
+                ctx.fillStyle = '#ff9f1c';
+                ctx.fillRect(gate.x, gate.y, gate.width, gate.height);
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(gate.x, gate.y, gate.width, gate.height);
+
+                // Safe-opening end caps
+                ctx.fillStyle = '#2ec4b6';
+                ctx.beginPath();
+                ctx.arc(gate.x, gate.y + gate.height / 2, 5, 0, Math.PI * 2);
+                ctx.arc(gate.x + gate.width, gate.y + gate.height / 2, 5, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (gate.type === 'rotating' || gate.type === 'swinging') {
+                ctx.save();
+                ctx.strokeStyle = '#ff9f1c';
+                ctx.lineWidth = gate.thickness;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(gate.x1, gate.y1);
+                ctx.lineTo(gate.x2, gate.y2);
+                ctx.stroke();
+
+                // Pivot / hinge hub
+                const px = gate.type === 'rotating' ? gate.cx : gate.pivotX;
+                const py = gate.type === 'rotating' ? gate.cy : gate.pivotY;
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(px, py, gate.thickness * 0.55, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+    }
+
     function drawObstacles(obstacles, timeSec) {
         for (const obs of obstacles) {
             if (obs.type === 'barrier') {
@@ -268,6 +307,7 @@ export function createRenderer(canvas) {
             drawWaterCurrents(state.level?.currents, timeSec);
             drawEnvironment(timeSec);
             drawObstacles(state.obstacles, timeSec);
+            drawGates(state.gates);
             drawBoat(state.player, state.settings.boatColor);
             drawHUD(state);
         }

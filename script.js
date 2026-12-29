@@ -1,6 +1,6 @@
 import { createControls } from './modules/controls.js';
 import { updatePhysics } from './modules/physics.js';
-import { resolveBoundaryCollisions, checkObstacleCollisions, updateFloatingLogs } from './modules/collisions.js';
+import { resolveBoundaryCollisions, checkObstacleCollisions, updateFloatingLogs, updateGates, checkGateCollisions } from './modules/collisions.js';
 import { createRenderer } from './modules/renderer.js';
 import { LEVELS } from './modules/levels.js';
 
@@ -38,7 +38,8 @@ const gameState = {
         radius: 18,
         isSprinting: false
     },
-    obstacles: LEVELS[0].obstacles
+    obstacles: LEVELS[0].obstacles,
+    gates: LEVELS[0].gates
 };
 
 function loadLevel(index) {
@@ -46,6 +47,7 @@ function loadLevel(index) {
     gameState.levelIndex = clamped;
     gameState.level = LEVELS[clamped];
     gameState.obstacles = gameState.level.obstacles;
+    gameState.gates = gameState.level.gates;
     resetPlayer();
 }
 
@@ -111,23 +113,26 @@ window.addEventListener('keydown', (e) => {
     }
 });
 
-function update(dt) {
+function update(dt, timeSec) {
     const input = controls.getInputState();
     updatePhysics(gameState.player, input, dt, gameState.level);
     updateFloatingLogs(gameState.obstacles, dt, bounds);
+    updateGates(gameState.gates, timeSec);
     resolveBoundaryCollisions(gameState.player, bounds);
     checkObstacleCollisions(gameState.player, gameState.obstacles);
+    checkGateCollisions(gameState.player, gameState.gates);
 }
 
 function gameLoop(timestamp) {
     const dt = Math.min((timestamp - gameState.lastTime) / 1000, 0.1);
     gameState.lastTime = timestamp;
+    const timeSec = timestamp / 1000;
 
     if (gameState.screen === 'playing') {
-        update(dt);
-        renderer.render(gameState, timestamp / 1000);
+        update(dt, timeSec);
+        renderer.render(gameState, timeSec);
     } else {
-        renderer.renderMenu(timestamp / 1000, gameState.settings);
+        renderer.renderMenu(timeSec, gameState.settings);
     }
 
     requestAnimationFrame(gameLoop);
