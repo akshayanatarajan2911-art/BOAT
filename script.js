@@ -14,6 +14,15 @@ const screens = {
     settings: document.getElementById('settings-screen')
 };
 
+const dashboard = {
+    el: document.getElementById('game-dashboard'),
+    level: document.getElementById('dash-level'),
+    score: document.getElementById('dash-score'),
+    timer: document.getElementById('dash-timer'),
+    progressText: document.getElementById('dash-progress-text'),
+    progressFill: document.getElementById('dash-progress-fill')
+};
+
 const bounds = {
     width: canvas.width,
     height: canvas.height
@@ -22,6 +31,9 @@ const bounds = {
 const gameState = {
     screen: 'title', // 'title' | 'instructions' | 'settings' | 'playing'
     lastTime: 0,
+    elapsedTime: 0,
+    score: 0,
+    progress: 0,
     levelIndex: 0,
     level: LEVELS[0],
     settings: {
@@ -56,19 +68,23 @@ function showScreen(name) {
     Object.entries(screens).forEach(([key, el]) => {
         el.classList.toggle('active', key === name);
     });
+    dashboard.el.classList.toggle('active', name === 'playing');
 }
 
 function resetPlayer() {
-    gameState.player.x = canvas.width / 2;
+    gameState.player.x = 60;
     gameState.player.y = canvas.height / 2;
     gameState.player.vx = 0;
     gameState.player.vy = 0;
-    gameState.player.angle = -Math.PI / 2;
+    gameState.player.angle = 0;
+    gameState.progress = 0;
 }
 
 // Menu Navigation
 document.getElementById('btn-play').addEventListener('click', () => {
-    resetPlayer();
+    gameState.score = 0;
+    gameState.elapsedTime = 0;
+    loadLevel(0);
     showScreen('playing');
 });
 
@@ -113,6 +129,22 @@ window.addEventListener('keydown', (e) => {
     }
 });
 
+function formatTime(seconds) {
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    const tenths = Math.floor((seconds % 1) * 10);
+    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}.${tenths}`;
+}
+
+function updateDashboard() {
+    dashboard.level.textContent = gameState.level.name;
+    dashboard.score.textContent = Math.floor(gameState.score);
+    dashboard.timer.textContent = formatTime(gameState.elapsedTime);
+    const pct = Math.round(gameState.progress);
+    dashboard.progressText.textContent = `${pct}%`;
+    dashboard.progressFill.style.width = `${pct}%`;
+}
+
 function update(dt, timeSec) {
     const input = controls.getInputState();
     updatePhysics(gameState.player, input, dt, gameState.level);
@@ -121,6 +153,25 @@ function update(dt, timeSec) {
     resolveBoundaryCollisions(gameState.player, bounds);
     checkObstacleCollisions(gameState.player, gameState.obstacles);
     checkGateCollisions(gameState.player, gameState.gates);
+
+    // Update timer, score, and course progress
+    gameState.elapsedTime += dt;
+    const startX = 90;
+    const finishX = bounds.width - 40;
+    const rawProgress = ((gameState.player.x - startX) / (finishX - startX)) * 100;
+    const clampedProgress = Math.max(0, Math.min(100, rawProgress));
+    if (clampedProgress > gameState.progress) {
+        gameState.score += (clampedProgress - gameState.progress) * 10;
+        gameState.progress = clampedProgress;
+    }
+
+    if (gameState.progress >= 100) {
+        gameState.score += 500;
+        const nextLevel = (gameState.levelIndex + 1) % LEVELS.length;
+        loadLevel(nextLevel);
+    }
+
+    updateDashboard();
 }
 
 function gameLoop(timestamp) {

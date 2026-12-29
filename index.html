@@ -11,6 +11,31 @@
         <canvas id="gameCanvas" width="800" height="600"></canvas>
 
         <div id="ui-overlay">
+            <!-- In-Game Dashboard -->
+            <header id="game-dashboard" class="dashboard">
+                <div class="dash-item">
+                    <span class="dash-label">LEVEL</span>
+                    <span id="dash-level" class="dash-value">1 / 3</span>
+                </div>
+                <div class="dash-item">
+                    <span class="dash-label">SCORE</span>
+                    <span id="dash-score" class="dash-value">0</span>
+                </div>
+                <div class="dash-item">
+                    <span class="dash-label">TIME</span>
+                    <span id="dash-timer" class="dash-value">00:00.0</span>
+                </div>
+                <div class="dash-item dash-progress">
+                    <div class="dash-progress-header">
+                        <span class="dash-label">PROGRESS</span>
+                        <span id="dash-progress-text" class="dash-value">0%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div id="dash-progress-fill" class="progress-fill"></div>
+                    </div>
+                </div>
+            </header>
+
             <!-- Title Screen -->
             <section id="title-screen" class="screen active">
                 <div class="title-badge">HIGH-SPEED WATER RACING</div>

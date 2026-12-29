@@ -90,20 +90,6 @@ export function createRenderer(canvas) {
         }
     }
 
-    function drawHUD(state) {
-        if (!state.level) return;
-        ctx.fillStyle = 'rgba(11, 25, 44, 0.72)';
-        ctx.fillRect(14, 30, 250, 32);
-        ctx.strokeStyle = '#00d2ff';
-        ctx.lineWidth = 1;
-        ctx.strokeRect(14, 30, 250, 32);
-
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 13px system-ui, sans-serif';
-        ctx.textAlign = 'left';
-        ctx.fillText(`${state.level.name}  [1-3]`, 24, 50);
-    }
-
     function drawEnvironment(timeSec) {
         // Top & bottom sandy shorelines
         ctx.fillStyle = '#d4a373';
@@ -309,7 +295,6 @@ export function createRenderer(canvas) {
             drawObstacles(state.obstacles, timeSec);
             drawGates(state.gates);
             drawBoat(state.player, state.settings.boatColor);
-            drawHUD(state);
         }
     };
 }
