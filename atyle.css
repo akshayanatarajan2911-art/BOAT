@@ -11,20 +11,182 @@ body {
     align-items: center;
     min-height: 100vh;
     overflow: hidden;
-    font-family: system-ui, -apple-system, sans-serif;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    color: #ffffff;
 }
 
 #game-container {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 16px;
+    position: relative;
+    width: 800px;
+    height: 600px;
+    border: 2px solid #ff6500;
+    border-radius: 8px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+    overflow: hidden;
 }
 
 #gameCanvas {
     background-color: #1e3e62;
-    border: 2px solid #ff6500;
-    border-radius: 6px;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
     display: block;
+}
+
+#ui-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.screen {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: rgba(11, 25, 44, 0.45);
+    backdrop-filter: blur(2px);
+    pointer-events: auto;
+    padding: 24px;
+}
+
+.screen.active {
+    display: flex;
+}
+
+.title-badge {
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: #00d2ff;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+}
+
+.game-title {
+    font-size: 4rem;
+    font-weight: 900;
+    font-style: italic;
+    letter-spacing: 4px;
+    color: #ffffff;
+    text-shadow: 0 4px 0 #ff6500, 0 10px 25px rgba(0, 0, 0, 0.6);
+    margin-bottom: 36px;
+    user-select: none;
+}
+
+.menu-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 240px;
+}
+
+.menu-btn {
+    padding: 12px 24px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #ffffff;
+    background: rgba(30, 62, 98, 0.9);
+    border: 2px solid #00d2ff;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.menu-btn:hover {
+    background: #00d2ff;
+    color: #0b192c;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 210, 255, 0.35);
+}
+
+.menu-btn:active {
+    transform: translateY(0);
+}
+
+.menu-btn.primary {
+    background: #ff6500;
+    border-color: #ff6500;
+}
+
+.menu-btn.primary:hover {
+    background: #ff802b;
+    border-color: #ff802b;
+    color: #ffffff;
+    box-shadow: 0 6px 20px rgba(255, 101, 0, 0.45);
+}
+
+.panel {
+    background: rgba(11, 25, 44, 0.92);
+    border: 2px solid #00d2ff;
+    border-radius: 10px;
+    padding: 28px 32px;
+    width: 420px;
+    max-width: 90%;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+}
+
+.panel h2 {
+    font-size: 1.8rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #ff6500;
+    text-align: center;
+    margin-bottom: 4px;
+}
+
+.instructions-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 0.95rem;
+}
+
+.instructions-list .key {
+    display: inline-block;
+    background: #1e3e62;
+    border: 1px solid #00d2ff;
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-weight: 700;
+    color: #00d2ff;
+    margin-right: 8px;
+}
+
+.instructions-tip {
+    font-size: 0.9rem;
+    color: #b8c7d9;
+    line-height: 1.4;
+    text-align: center;
+}
+
+.setting-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 1rem;
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.setting-row select {
+    background: #1e3e62;
+    color: #ffffff;
+    border: 1px solid #00d2ff;
+    border-radius: 4px;
+    padding: 6px 10px;
+    font-size: 0.95rem;
+    cursor: pointer;
+}
+
+.setting-row input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    accent-color: #ff6500;
+    cursor: pointer;
 }

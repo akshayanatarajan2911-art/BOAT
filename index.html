@@ -3,13 +3,73 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Boat Game</title>
+    <title>BOAT SPRINT</title>
     <link rel="stylesheet" href="atyle.css">
 </head>
 <body>
     <div id="game-container">
         <canvas id="gameCanvas" width="800" height="600"></canvas>
+
+        <div id="ui-overlay">
+            <!-- Title Screen -->
+            <section id="title-screen" class="screen active">
+                <div class="title-badge">HIGH-SPEED WATER RACING</div>
+                <h1 class="game-title">BOAT SPRINT</h1>
+                <nav class="menu-nav">
+                    <button id="btn-play" class="menu-btn primary">Play</button>
+                    <button id="btn-instructions" class="menu-btn">Instructions</button>
+                    <button id="btn-settings" class="menu-btn">Settings</button>
+                </nav>
+            </section>
+
+            <!-- Instructions Screen -->
+            <section id="instructions-screen" class="screen">
+                <div class="panel">
+                    <h2>Instructions</h2>
+                    <ul class="instructions-list">
+                        <li><span class="key">W / ↑</span> Accelerate forward</li>
+                        <li><span class="key">S / ↓</span> Reverse / Brake</li>
+                        <li><span class="key">A / D</span> or <span class="key">← / →</span> Steer left &amp; right</li>
+                        <li><span class="key">ESC</span> Return to Title Menu</li>
+                    </ul>
+                    <p class="instructions-tip">
+                        Dodge the floating buoys and navigate the waters at top speed!
+                    </p>
+                    <button id="btn-instructions-back" class="menu-btn">Back</button>
+                </div>
+            </section>
+
+            <!-- Settings Screen -->
+            <section id="settings-screen" class="screen">
+                <div class="panel">
+                    <h2>Settings</h2>
+                    <div class="setting-row">
+                        <label for="setting-difficulty">Difficulty</label>
+                        <select id="setting-difficulty">
+                            <option value="easy">Easy</option>
+                            <option value="normal" selected>Normal</option>
+                            <option value="hard">Hard</option>
+                        </select>
+                    </div>
+                    <div class="setting-row">
+                        <label for="setting-boat-color">Boat Color</label>
+                        <select id="setting-boat-color">
+                            <option value="#ff6500" selected>Racing Orange</option>
+                            <option value="#00d2ff">Electric Cyan</option>
+                            <option value="#ffd500">Solar Yellow</option>
+                            <option value="#ff2e63">Crimson Red</option>
+                        </select>
+                    </div>
+                    <div class="setting-row">
+                        <label for="setting-sound">Sound Effects</label>
+                        <input type="checkbox" id="setting-sound" checked>
+                    </div>
+                    <button id="btn-settings-back" class="menu-btn">Back</button>
+                </div>
+            </section>
+        </div>
     </div>
+
     <script type="module" src="script.js"></script>
 </body>
 </html>
