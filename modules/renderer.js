@@ -119,9 +119,9 @@ export function createRenderer(canvas) {
 
         // Wake trail when moving
         if (speed > 15) {
-            const wakeLen = Math.min(36, speed * 0.14);
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
-            ctx.lineWidth = 2;
+            const wakeLen = Math.min(player.isSprinting ? 52 : 36, speed * 0.14);
+            ctx.strokeStyle = player.isSprinting ? 'rgba(0, 210, 255, 0.7)' : 'rgba(255, 255, 255, 0.45)';
+            ctx.lineWidth = player.isSprinting ? 3 : 2;
             ctx.beginPath();
             ctx.moveTo(-player.radius * 0.7, -player.radius * 0.35);
             ctx.lineTo(-player.radius - wakeLen, -player.radius * 0.85);

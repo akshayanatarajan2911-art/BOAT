@@ -32,7 +32,8 @@ const gameState = {
         vx: 0,
         vy: 0,
         angle: -Math.PI / 2,
-        radius: 18
+        radius: 18,
+        isSprinting: false
     },
     obstacles: [
         { x: 200, y: 180, radius: 24 },
