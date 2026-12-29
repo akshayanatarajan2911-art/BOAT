@@ -1,21 +1,22 @@
 export const LEVELS = [
     {
         id: 1,
-        name: 'Level 1: Calm Harbor',
-        ambientCurrent: { vx: 18, vy: 0 },
+        name: 'Level 1: Peaceful River',
+        ambientCurrent: { vx: 12, vy: 0 },
         currents: [
-            { x: 180, y: 120, width: 440, height: 110, vx: 65, vy: 0, strength: 1.0 },
-            { x: 220, y: 370, width: 400, height: 110, vx: -55, vy: 0, strength: 0.9 }
+            { x: 160, y: 110, width: 480, height: 120, vx: 32, vy: 4, strength: 0.6 },
+            { x: 200, y: 360, width: 440, height: 120, vx: 28, vy: -4, strength: 0.55 }
         ],
         obstacles: [
-            { type: 'rock', x: 260, y: 300, radius: 24 },
-            { type: 'rock', x: 540, y: 290, radius: 28 },
-            { type: 'log', x: 360, y: 165, width: 70, height: 18, vx: 16, vy: 0 },
-            { type: 'barrier', x: 420, y: 450, width: 110, height: 20 }
+            { type: 'rock', x: 250, y: 300, radius: 24 },
+            { type: 'rock', x: 540, y: 285, radius: 26 },
+            { type: 'log', x: 350, y: 165, width: 72, height: 18, vx: 10, vy: 0 },
+            { type: 'log', x: 280, y: 410, width: 68, height: 18, vx: 12, vy: 0 },
+            { type: 'barrier', x: 430, y: 455, width: 110, height: 20 }
         ],
         gates: [
-            { type: 'horizontal', x: 320, y: 230, width: 160, height: 18, baseX: 320, range: 110, speed: 1.4 },
-            { type: 'vertical', x: 640, y: 220, width: 18, height: 140, baseY: 220, range: 90, speed: 1.6 }
+            { type: 'horizontal', x: 320, y: 230, width: 150, height: 18, baseX: 320, range: 95, speed: 0.75 },
+            { type: 'vertical', x: 645, y: 220, width: 18, height: 130, baseY: 220, range: 75, speed: 0.85 }
         ]
     },
     {
