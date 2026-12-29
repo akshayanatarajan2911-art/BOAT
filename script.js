@@ -1,6 +1,6 @@
 import { createControls } from './modules/controls.js';
 import { updatePhysics } from './modules/physics.js';
-import { resolveBoundaryCollisions, checkCircleCollisions } from './modules/collisions.js';
+import { resolveBoundaryCollisions, checkObstacleCollisions, updateFloatingLogs } from './modules/collisions.js';
 import { createRenderer } from './modules/renderer.js';
 import { LEVELS } from './modules/levels.js';
 
@@ -114,8 +114,9 @@ window.addEventListener('keydown', (e) => {
 function update(dt) {
     const input = controls.getInputState();
     updatePhysics(gameState.player, input, dt, gameState.level);
+    updateFloatingLogs(gameState.obstacles, dt, bounds);
     resolveBoundaryCollisions(gameState.player, bounds);
-    checkCircleCollisions(gameState.player, gameState.obstacles);
+    checkObstacleCollisions(gameState.player, gameState.obstacles);
 }
 
 function gameLoop(timestamp) {

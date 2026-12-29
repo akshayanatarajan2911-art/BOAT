@@ -153,25 +153,58 @@ export function createRenderer(canvas) {
 
     function drawObstacles(obstacles, timeSec) {
         for (const obs of obstacles) {
-            // Animated water foam ring around rock/island
-            const pulse = Math.sin(timeSec * 3 + obs.x) * 2;
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.arc(obs.x, obs.y, obs.radius + 5 + pulse, 0, Math.PI * 2);
-            ctx.stroke();
+            if (obs.type === 'barrier') {
+                // Wooden barrier
+                ctx.fillStyle = '#5c3a21';
+                ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+                ctx.strokeStyle = '#3b2313';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(obs.x, obs.y, obs.width, obs.height);
 
-            // Rock/island body
-            ctx.fillStyle = '#6c757d';
-            ctx.beginPath();
-            ctx.arc(obs.x, obs.y, obs.radius, 0, Math.PI * 2);
-            ctx.fill();
+                // Plank & post accents
+                ctx.fillStyle = '#8b5a2b';
+                ctx.fillRect(obs.x + 3, obs.y + 3, obs.width - 6, obs.height - 6);
+                ctx.fillStyle = '#d4a373';
+                ctx.fillRect(obs.x + 4, obs.y + 4, 5, 5);
+                ctx.fillRect(obs.x + obs.width - 9, obs.y + obs.height - 9, 5, 5);
+            } else if (obs.type === 'log') {
+                // Floating log with subtle bobbing foam
+                const bob = Math.sin(timeSec * 3 + obs.x * 0.05) * 1.5;
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(obs.x - 2, obs.y - 2 + bob, obs.width + 4, obs.height + 4);
 
-            // Highlight
-            ctx.fillStyle = '#8b9bb4';
-            ctx.beginPath();
-            ctx.arc(obs.x - obs.radius * 0.25, obs.y - obs.radius * 0.25, obs.radius * 0.45, 0, Math.PI * 2);
-            ctx.fill();
+                ctx.fillStyle = '#6f4e37';
+                ctx.beginPath();
+                ctx.roundRect(obs.x, obs.y + bob, obs.width, obs.height, 6);
+                ctx.fill();
+
+                // Bark grain line
+                ctx.strokeStyle = '#4a3222';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(obs.x + 8, obs.y + obs.height / 2 + bob);
+                ctx.lineTo(obs.x + obs.width - 8, obs.y + obs.height / 2 + bob);
+                ctx.stroke();
+            } else {
+                // Rock with animated water foam ring
+                const pulse = Math.sin(timeSec * 3 + obs.x) * 2;
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(obs.x, obs.y, obs.radius + 5 + pulse, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.fillStyle = '#6c757d';
+                ctx.beginPath();
+                ctx.arc(obs.x, obs.y, obs.radius, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#8b9bb4';
+                ctx.beginPath();
+                ctx.arc(obs.x - obs.radius * 0.25, obs.y - obs.radius * 0.25, obs.radius * 0.45, 0, Math.PI * 2);
+                ctx.fill();
+            }
         }
     }
 

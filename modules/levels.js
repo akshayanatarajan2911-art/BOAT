@@ -8,8 +8,10 @@ export const LEVELS = [
             { x: 220, y: 370, width: 400, height: 110, vx: -55, vy: 0, strength: 0.9 }
         ],
         obstacles: [
-            { x: 260, y: 300, radius: 24 },
-            { x: 540, y: 290, radius: 28 }
+            { type: 'rock', x: 260, y: 300, radius: 24 },
+            { type: 'rock', x: 540, y: 290, radius: 28 },
+            { type: 'log', x: 360, y: 165, width: 70, height: 18, vx: 16, vy: 0 },
+            { type: 'barrier', x: 420, y: 450, width: 110, height: 20 }
         ]
     },
     {
@@ -22,10 +24,12 @@ export const LEVELS = [
             { x: 540, y: 220, width: 200, height: 160, vx: 110, vy: -35, strength: 1.5 }
         ],
         obstacles: [
-            { x: 325, y: 180, radius: 26 },
-            { x: 325, y: 420, radius: 26 },
-            { x: 580, y: 140, radius: 22 },
-            { x: 580, y: 460, radius: 22 }
+            { type: 'rock', x: 325, y: 180, radius: 26 },
+            { type: 'rock', x: 325, y: 420, radius: 26 },
+            { type: 'log', x: 185, y: 260, width: 74, height: 18, vx: 0, vy: 22 },
+            { type: 'log', x: 385, y: 310, width: 74, height: 18, vx: 0, vy: -24 },
+            { type: 'barrier', x: 560, y: 130, width: 120, height: 22 },
+            { type: 'barrier', x: 560, y: 450, width: 120, height: 22 }
         ]
     },
     {
@@ -39,11 +43,13 @@ export const LEVELS = [
             { x: 140, y: 390, width: 520, height: 140, vx: 135, vy: -45, strength: 1.9 }
         ],
         obstacles: [
-            { x: 240, y: 210, radius: 24 },
-            { x: 410, y: 305, radius: 30 },
-            { x: 580, y: 210, radius: 24 },
-            { x: 300, y: 460, radius: 22 },
-            { x: 530, y: 450, radius: 25 }
+            { type: 'rock', x: 240, y: 210, radius: 24 },
+            { type: 'rock', x: 410, y: 305, radius: 30 },
+            { type: 'rock', x: 580, y: 210, radius: 24 },
+            { type: 'log', x: 260, y: 295, width: 80, height: 18, vx: -28, vy: 0 },
+            { type: 'log', x: 480, y: 440, width: 80, height: 18, vx: 25, vy: 0 },
+            { type: 'barrier', x: 150, y: 130, width: 22, height: 100 },
+            { type: 'barrier', x: 640, y: 360, width: 22, height: 110 }
         ]
     }
 ];
