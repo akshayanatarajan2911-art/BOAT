@@ -3,10 +3,12 @@ import { updatePhysics } from './modules/physics.js';
 import { resolveBoundaryCollisions, checkObstacleCollisions, updateFloatingLogs, updateGates, checkGateCollisions, checkCheckpointsAndFinish } from './modules/collisions.js';
 import { createRenderer } from './modules/renderer.js';
 import { LEVELS } from './modules/levels.js';
+import { createAudio } from './modules/audio.js';
 
 const canvas = document.getElementById('gameCanvas');
 const controls = createControls();
 const renderer = createRenderer(canvas);
+const audio = createAudio();
 
 const screens = {
     title: document.getElementById('title-screen'),
@@ -46,7 +48,8 @@ const gameState = {
     settings: {
         difficulty: 'normal',
         boatColor: '#ff6500',
-        sound: true
+        sound: true,
+        music: true
     },
     player: {
         x: canvas.width / 2,
@@ -99,6 +102,7 @@ function resetPlayer() {
 
 // Menu Navigation
 document.getElementById('btn-play').addEventListener('click', () => {
+    audio.unlock();
     gameState.score = 0;
     gameState.elapsedTime = 0;
     loadLevel(0);
@@ -174,6 +178,12 @@ document.getElementById('setting-boat-color').addEventListener('change', (e) => 
 
 document.getElementById('setting-sound').addEventListener('change', (e) => {
     gameState.settings.sound = e.target.checked;
+    audio.setSoundEnabled(e.target.checked);
+});
+
+document.getElementById('setting-music').addEventListener('change', (e) => {
+    gameState.settings.music = e.target.checked;
+    audio.setMusicEnabled(e.target.checked);
 });
 
 // Escape / P key to pause or return; 1-3 to switch levels
@@ -225,6 +235,7 @@ function update(dt, timeSec) {
 
     const onHit = () => {
         gameState.collisionCount += 1;
+        audio.playCollision();
     };
 
     resolveBoundaryCollisions(gameState.player, bounds);
@@ -243,11 +254,14 @@ function update(dt, timeSec) {
         gameState.finish,
         () => {
             gameState.score += 100;
+            audio.playCheckpoint();
         },
         () => {
             gameState.score += 150;
+            audio.playCheckpoint();
         },
         () => {
+            audio.playVictory();
             const timeBonus = gameState.timeRemaining !== null ? Math.round(gameState.timeRemaining * 10) : 0;
             const cleanBonus = gameState.collisionCount === 0 ? 200 : 0;
             gameState.score += 250 + timeBonus + cleanBonus;
@@ -292,10 +306,14 @@ function gameLoop(timestamp) {
 
     if (gameState.screen === 'playing') {
         update(dt, timeSec);
+        const speed = Math.hypot(gameState.player.vx, gameState.player.vy);
+        audio.updateEngine(speed, gameState.player.isSprinting, true);
         renderer.render(gameState, timeSec);
     } else if (['ready', 'paused', 'level_completed', 'game_over'].includes(gameState.screen)) {
+        audio.updateEngine(0, false, false);
         renderer.render(gameState, timeSec);
     } else {
+        audio.updateEngine(0, false, false);
         renderer.renderMenu(timeSec, gameState.settings);
     }
 
